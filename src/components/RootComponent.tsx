@@ -2,6 +2,7 @@ import { Outlet } from "@tanstack/react-router";
 import { Appbar } from "./Appbar";
 import { Drawer } from "./Drawer";
 import { useState } from "react";
+import { NotificationSink } from "./notifications";
 
 export function RootComponent() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -43,7 +44,7 @@ export function RootComponent() {
                 </div>
             </main>
 
-            <div className="ml-4">toast container</div>
+            <NotificationSink />
         </div>
     );
 }

@@ -33,11 +33,11 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                 <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-sm">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                             </svg>
                         </div>
-                        <span className="font-bold text-lg tracking-tight">ABC Folk Model</span>
+                        <span className="font-bold text-lg tracking-tight">FMG</span>
                     </div>
 
                     {/* Close Drawer Button */}

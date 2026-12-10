@@ -43,7 +43,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                             </svg>
                         </div>
-                        <span className="font-bold text-lg tracking-tight hidden sm:inline-block">ABC Folk Model</span>
+                        <span className="font-bold text-lg tracking-tight hidden sm:inline-block">FMG</span>
                     </Link>
 
                     {/* Vertical Divider */}
