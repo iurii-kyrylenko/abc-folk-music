@@ -1,4 +1,4 @@
-import { useTheme } from "./theme_provider";
+import { useTheme } from "./theme-provider";
 
 export function ThemeSwitcher() {
     const { theme, setTheme } = useTheme();

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export function RootComponent() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
     const handleDrawerOpen = () => setIsDrawerOpen(true);
     const handleDrawerClose = () => setIsDrawerOpen(false);
@@ -15,6 +16,9 @@ export function RootComponent() {
         }
     };
 
+    const handleUserMenuToggle = () => setIsUserMenuOpen(!isUserMenuOpen);
+    const handleUserMenuClose = () => setIsUserMenuOpen(false);
+
     return (
         <div
             id="app"
@@ -22,7 +26,13 @@ export function RootComponent() {
             onKeyDown={handleKeyDown}
         >
 
-            <Appbar isDrawerOpen={isDrawerOpen} onDrawerOpen={handleDrawerOpen} />
+            <Appbar
+                isDrawerOpen={isDrawerOpen}
+                isUserMenuOpen={isUserMenuOpen}
+                onDrawerOpen={handleDrawerOpen}
+                onUserMenuToggle={handleUserMenuToggle}
+                onUserMenuClose={handleUserMenuClose}
+            />
 
             <Drawer isOpen={isDrawerOpen} onClose={handleDrawerClose} />
 

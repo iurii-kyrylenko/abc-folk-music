@@ -13,7 +13,7 @@ import appCss from "../styles.css?url"
 import type { QueryClient } from "@tanstack/react-query"
 import { RootComponent } from "#/components/RootComponent"
 import { getThemeServerFn } from "#/server/theme"
-import { ThemeProvider } from "#/components/theme_provider"
+import { ThemeProvider } from "#/components/theme-provider"
 
 interface MyRouterContext {
     queryClient: QueryClient
