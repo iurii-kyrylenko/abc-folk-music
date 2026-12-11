@@ -1,5 +1,6 @@
 node_modules
 .DS_Store
+wrk
 dist
 dist-ssr
 *.local

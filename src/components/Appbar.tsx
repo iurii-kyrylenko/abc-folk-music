@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Link, useMatches } from "@tanstack/react-router";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { UserMenu } from "./UserMenu";
+import { useDismiss } from "./useDismiss";
 
 export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuToggle, onUserMenuClose }:
     { isDrawerOpen: boolean, isUserMenuOpen: boolean, onDrawerOpen: () => void, onUserMenuToggle: () => void, onUserMenuClose: () => void }) {
@@ -10,6 +12,13 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
 
     const matches = useMatches();
     const { pageName } = matches[matches.length - 1].loaderData as PageInfo ?? {};
+    const userMenuContainerRef = useRef<HTMLDivElement>(null);
+
+    useDismiss({
+        isOpen: isUserMenuOpen,
+        onDismiss: onUserMenuClose,
+        ref: userMenuContainerRef,
+    });
 
     return (
         <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
@@ -59,7 +68,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <ThemeSwitcher />
 
-                    <div className="relative">
+                    <div ref={userMenuContainerRef} className="relative">
                         {/* User Profile Button */}
                         <button
                             id="user-menu-btn"

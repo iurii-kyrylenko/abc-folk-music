@@ -1,32 +1,24 @@
 import { Outlet } from "@tanstack/react-router";
 import { Appbar } from "./Appbar";
 import { Drawer } from "./Drawer";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { NotificationSink } from "./notifications";
 
 export function RootComponent() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-    const handleDrawerOpen = () => setIsDrawerOpen(true);
-    const handleDrawerClose = () => setIsDrawerOpen(false);
+    const handleDrawerOpen = useCallback(() => setIsDrawerOpen(true), []);
+    const handleDrawerClose = useCallback(() => setIsDrawerOpen(false), []);
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === "Escape" && isDrawerOpen) {
-            setIsDrawerOpen(false)
-        }
-    };
-
-    const handleUserMenuToggle = () => setIsUserMenuOpen(!isUserMenuOpen);
-    const handleUserMenuClose = () => setIsUserMenuOpen(false);
+    const handleUserMenuToggle = useCallback(() => setIsUserMenuOpen((prev) => !prev), []);
+    const handleUserMenuClose = useCallback(() => setIsUserMenuOpen(false), []);
 
     return (
         <div
             id="app"
             className={`min-h-screen flex flex-col ${isDrawerOpen ? 'overflow-hidden' : ''}`}
-            onKeyDown={handleKeyDown}
         >
-
             <Appbar
                 isDrawerOpen={isDrawerOpen}
                 isUserMenuOpen={isUserMenuOpen}
