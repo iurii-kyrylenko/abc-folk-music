@@ -105,6 +105,11 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <span>Dashboard</span>
                     </DrawerNavItem>
 
+                    <DrawerNavItem to="/generate" dataNav="generate" onClose={onClose}>
+                        <BrandIcon className="w-5 h-5 shrink-0" />
+                        <span>Generate Tune</span>
+                    </DrawerNavItem>
+
                     <DrawerNavItem to="/projects" dataNav="projects" onClose={onClose}>
                         <ProjectsIcon className="w-5 h-5 shrink-0" />
                         <span>Projects</span>
