@@ -15,7 +15,7 @@ export const streamTuneFn = createServerFn({ method: 'POST' })
         }
         return {
             prompt: data.prompt,
-            max_new_tokens: data.max_new_tokens ?? 500,
+            max_new_tokens: data.max_new_tokens ?? 1000,
             temperature: data.temperature ?? 0.8,
             top_k: data.top_k ?? 15,
         }

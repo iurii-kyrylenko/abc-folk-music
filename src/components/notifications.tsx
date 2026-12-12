@@ -41,7 +41,10 @@ export function NotificationSink() {
 export function useNotification() {
     const queryClient = useQueryClient();
 
-    return (data: NotificationData | null) => {
-        queryClient.setQueryData(["notification"], () => data);
-    };
+    return React.useCallback(
+        (data: NotificationData | null) => {
+            queryClient.setQueryData(["notification"], () => data);
+        },
+        [queryClient],
+    );
 }
