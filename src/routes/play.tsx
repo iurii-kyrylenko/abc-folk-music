@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import abcjs, { type MidiBuffer, type TuneObject } from 'abcjs'
 import { useEffect, useRef, useState } from 'react'
 import { Severity, useNotification } from '../components/notifications'
+import { z } from 'zod'
 
 const DEFAULT_ABC = `X:1
 T:Cooley's Reel
@@ -15,12 +16,14 @@ EBBA B2 EB|B2 AB defg|afec dBAF|DEFD E2:|
 eB B2 eBgB|eB B2 defg|afec dBAF|DEFD E2:|`
 
 export const Route = createFileRoute('/play')({
+    validateSearch: z.object({ abc: z.string().optional() }),
     loader: () => ({ pageName: 'Play Tune' }),
     component: RouteComponent,
 })
 
 function RouteComponent() {
-    const [abcInput, setAbcInput] = useState<string>(DEFAULT_ABC)
+    const { abc } = Route.useSearch()
+    const [abcInput, setAbcInput] = useState<string>(abc ?? DEFAULT_ABC)
     const [isPlaying, setIsPlaying] = useState<boolean>(false)
     const [isAudioReady, setIsAudioReady] = useState<boolean>(false)
     const [tempoPercent, setTempoPercent] = useState<number>(100)

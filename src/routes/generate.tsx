@@ -1,7 +1,7 @@
 import { ArrowPathIcon, ClipboardIcon } from "#/components/icons";
 import { Severity, useNotification } from "#/components/notifications";
 import { useTuneStream } from "#/components/useTuneStream";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/generate")({
@@ -47,6 +47,12 @@ function RouteComponent() {
                         Stop
                     </button>
                 )}
+
+                {abcText && !isStreaming &&
+                    <Link className="ml-auto rounded-xl border px-4 py-2" to="/play" search={{ abc: abcText }}>
+                        Play Tune
+                    </Link>
+                }
             </div>
 
             <div className="relative">
