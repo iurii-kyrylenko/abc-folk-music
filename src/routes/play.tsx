@@ -32,14 +32,16 @@ function RouteComponent() {
     const visualObjRef = useRef<TuneObject | null>(null)
     const synthRef = useRef<MidiBuffer | null>(null)
     const audioCtxRef = useRef<AudioContext | null>(null)
+    const isPausedRef = useRef<boolean>(false)
 
     const notify = useNotification()
 
-    // 1. Render sheet music whenever abcInput changes
+    // Render sheet music whenever abcInput changes
     useEffect(() => {
         if (!paperRef.current) return
 
         if (synthRef.current) {
+            isPausedRef.current = true
             synthRef.current.stop()
             setIsPlaying(false)
             setIsAudioReady(false)
@@ -60,10 +62,11 @@ function RouteComponent() {
         visualObjRef.current = tunes[0] ?? null
     }, [abcInput])
 
-    // 2. Cleanup AudioContext & synth on unmount
+    // Cleanup AudioContext & synth on unmount
     useEffect(() => {
         return () => {
             if (synthRef.current) {
+                isPausedRef.current = true
                 synthRef.current.stop()
             }
             if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
@@ -104,12 +107,14 @@ function RouteComponent() {
             }
 
             if (isPlaying && synthRef.current) {
+                isPausedRef.current = true
                 synthRef.current.pause()
                 setIsPlaying(false)
                 return
             }
 
             if (isAudioReady && synthRef.current) {
+                isPausedRef.current = false
                 synthRef.current.resume()
                 setIsPlaying(true)
                 return
@@ -125,9 +130,16 @@ function RouteComponent() {
                 visualObj,
                 options: {
                     qpm: Math.round(baseBpm * (tempoPercent / 100)),
+                    onEnded: () => {
+                        if (isPausedRef.current) return
+                        setIsPlaying(false)
+                        setIsAudioReady(false)
+                        notify({ message: 'Tune ended', severity: Severity.MSG })
+                    },
                 },
             })
 
+            isPausedRef.current = false
             await synth.prime()
             synth.start()
             setIsAudioReady(true)
@@ -145,6 +157,7 @@ function RouteComponent() {
     }
 
     const handleStop = () => {
+        isPausedRef.current = true
         if (synthRef.current) {
             synthRef.current.stop()
         }
