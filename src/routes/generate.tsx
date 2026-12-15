@@ -4,13 +4,26 @@ import { useTuneStream } from "#/components/useTuneStream";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+export interface GenerateInput {
+    prompt: string;
+    max_new_tokens?: number;
+    temperature?: number;
+    top_k?: number;
+    seed?: number;
+}
+
 export const Route = createFileRoute("/generate")({
     loader: () => ({ pageName: "Generate Tune" }),
     component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-    const [prompt, setPrompt] = useState('X:3\nT:Tune\nM:3/4\nQ:1/4=200\nK:C\n|:"C"')
+    const [prompt, setPrompt] = useState('X:3\nT:Tune\nM:3/4\nQ:1/4=200\nK:C\n|:"C"');
+    const [maxNewTokens, setMaxNewTokens] = useState<string>("1500");
+    const [temperature, setTemperature] = useState<string>("0.8");
+    const [topK, setTopK] = useState<string>("15");
+    const [seed, setSeed] = useState<string>("");
+
     const [copied, setCopied] = useState(false);
     const { abcText, isStreaming, error, generate, stop } = useTuneStream();
     const notify = useNotification();
@@ -21,46 +34,160 @@ function RouteComponent() {
         }
     }, [error, notify]);
 
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (isStreaming) return;
+
+        const payload: GenerateInput = {
+            prompt,
+            ...(maxNewTokens !== "" && { max_new_tokens: Number(maxNewTokens) }),
+            ...(temperature !== "" && { temperature: Number(temperature) }),
+            ...(topK !== "" && { top_k: Number(topK) }),
+            ...(seed !== "" && { seed: Number(seed) }),
+        };
+
+        generate(payload);
+    };
+
+    const inputClasses =
+        "w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50";
+
     return (
-        <div className="mx-auto max-w-2xl space-y-4 p-6">
-            <textarea
-                rows={6}
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                className="w-full rounded border p-3 font-mono text-sm"
-            />
-
-            <div className="flex gap-2">
-                <button
-                    onClick={() => generate({ prompt })}
-                    disabled={isStreaming}
-                    className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-500 text-slate-50 disabled:opacity-50"
-                >
-                    {isStreaming ? 'Composing...' : 'Generate Tune'}
-                </button>
-
-                {isStreaming && (
-                    <button
-                        onClick={stop}
-                        className="rounded-xl border px-4 py-2"
+        <div className="mx-auto max-w-2xl space-y-6 p-6 text-slate-900 dark:text-slate-100">
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                    <label
+                        htmlFor="prompt"
+                        className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
                     >
-                        Stop
-                    </button>
-                )}
+                        ABC Prompt
+                    </label>
+                    <textarea
+                        id="prompt"
+                        rows={6}
+                        required
+                        spellCheck={false}
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                        className={`${inputClasses} resize-y p-3 leading-relaxed`}
+                    />
+                </div>
 
-                {abcText && !isStreaming &&
-                    <Link className="ml-auto rounded-xl border px-4 py-2" to="/play" search={{ abc: abcText }}>
-                        Play Tune
-                    </Link>
-                }
-            </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="max_new_tokens"
+                            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                        >
+                            Max New Tokens
+                        </label>
+                        <input
+                            id="max_new_tokens"
+                            type="number"
+                            min={1}
+                            step={1}
+                            placeholder="Default"
+                            value={maxNewTokens}
+                            onChange={(e) => setMaxNewTokens(e.target.value)}
+                            className={inputClasses}
+                        />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="temperature"
+                            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                        >
+                            Temperature
+                        </label>
+                        <input
+                            id="temperature"
+                            type="number"
+                            min={0}
+                            max={2}
+                            step={0.05}
+                            placeholder="Default"
+                            value={temperature}
+                            onChange={(e) => setTemperature(e.target.value)}
+                            className={inputClasses}
+                        />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="top_k"
+                            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                        >
+                            Top K
+                        </label>
+                        <input
+                            id="top_k"
+                            type="number"
+                            min={1}
+                            step={1}
+                            placeholder="Default"
+                            value={topK}
+                            onChange={(e) => setTopK(e.target.value)}
+                            className={inputClasses}
+                        />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="seed"
+                            className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                        >
+                            Seed
+                        </label>
+                        <input
+                            id="seed"
+                            type="number"
+                            step={1}
+                            placeholder="Random"
+                            value={seed}
+                            onChange={(e) => setSeed(e.target.value)}
+                            className={inputClasses}
+                        />
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                    <button
+                        type="submit"
+                        disabled={isStreaming}
+                        className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                    >
+                        {isStreaming ? "Composing..." : "Generate Tune"}
+                    </button>
+
+                    {isStreaming && (
+                        <button
+                            type="button"
+                            onClick={stop}
+                            className="rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-medium transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                            Stop
+                        </button>
+                    )}
+
+                    {abcText && !isStreaming && (
+                        <Link
+                            className="ml-auto rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-medium transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                            to="/play"
+                            search={{ abc: abcText }}
+                        >
+                            Play Tune
+                        </Link>
+                    )}
+                </div>
+            </form>
 
             <div className="relative">
                 {abcText && (
                     <button
                         type="button"
                         aria-label="Copy generated tune"
-                        className="absolute top-2 right-2 text-gray-400 bg-gray-900 hover:bg-gray-700 opacity-80 p-1 rounded-md"
+                        className="absolute top-2 right-2 rounded-md bg-gray-900 p-1 text-gray-400 opacity-80 hover:bg-gray-700"
                         onClick={() => {
                             navigator.clipboard?.writeText(abcText);
                             setCopied(true);
@@ -75,10 +202,10 @@ function RouteComponent() {
                     </button>
                 )}
 
-                <pre className="min-h-48 whitespace-pre-wrap rounded bg-slate-900 p-4 pr-12 font-mono text-sm text-slate-100">
+                <pre className="min-h-48 whitespace-pre-wrap rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 p-4 pr-12 font-mono text-sm text-slate-100">
                     {abcText || "Generated ABC notation will stream here..."}
                 </pre>
             </div>
         </div>
-    )
+    );
 }
