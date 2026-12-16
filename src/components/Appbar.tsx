@@ -65,7 +65,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <ThemeSwitcher />
 
-                    <div ref={userMenuContainerRef} className="relative">
+                    {false && <div ref={userMenuContainerRef} className="relative">
                         {/* User Profile Button */}
                         <button
                             id="user-menu-btn"
@@ -84,7 +84,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                         </button>
 
                         <UserMenu isOpen={isUserMenuOpen} onClose={onUserMenuClose} />
-                    </div>
+                    </div>}
                 </div>
             </div>
         </header>

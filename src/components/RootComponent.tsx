@@ -3,6 +3,7 @@ import { Appbar } from "./Appbar";
 import { Drawer } from "./Drawer";
 import { useCallback, useState } from "react";
 import { NotificationSink } from "./notifications";
+import { Footer } from "./Footer";
 
 export function RootComponent() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -35,6 +36,8 @@ export function RootComponent() {
                     <Outlet />
                 </div>
             </main>
+
+            <Footer />
 
             <NotificationSink />
         </div>
