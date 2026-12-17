@@ -1,13 +1,6 @@
+import type { GenerateInput } from '#/types'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-
-export interface GenerateInput {
-    prompt: string;
-    max_new_tokens?: number;
-    temperature?: number;
-    top_k?: number;
-    seed?: number;
-}
 
 export const streamTuneFn = createServerFn({ method: 'POST' })
     .validator((data: GenerateInput) => {

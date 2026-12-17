@@ -1,16 +1,9 @@
 import { ArrowPathIcon, ClipboardIcon } from "#/components/icons";
 import { Severity, useNotification } from "#/components/notifications";
 import { useTuneStream } from "#/components/useTuneStream";
+import type { GenerateInput } from "#/types";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-
-export interface GenerateInput {
-    prompt: string;
-    max_new_tokens?: number;
-    temperature?: number;
-    top_k?: number;
-    seed?: number;
-}
 
 export const Route = createFileRoute("/generate")({
     loader: () => ({ pageName: "Generate Tune" }),
@@ -43,7 +36,7 @@ function RouteComponent() {
             ...(maxNewTokens !== "" && { max_new_tokens: Number(maxNewTokens) }),
             ...(temperature !== "" && { temperature: Number(temperature) }),
             ...(topK !== "" && { top_k: Number(topK) }),
-            ...(seed !== "" && { seed: Number(seed) }),
+            seed,
         };
 
         generate(payload);
@@ -141,8 +134,7 @@ function RouteComponent() {
                         </label>
                         <input
                             id="seed"
-                            type="number"
-                            step={1}
+                            type="text"
                             placeholder="Random"
                             value={seed}
                             onChange={(e) => setSeed(e.target.value)}

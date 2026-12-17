@@ -120,7 +120,7 @@ function Home() {
                             Sampling Parameters (Optional)
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Set the sampling temperature. Provide a seed (a positive integer, e.g. 5765765) if you want to reproduce the exact result later; otherwise, leave it blank.
+                            Set the sampling temperature. Provide a seed (a non-negative number in base-36 format, e.g. "myseed1" or "3fkw5") if you want to reproduce the exact result later; otherwise, leave it blank.
                         </p>
                     </div>
 
@@ -154,7 +154,7 @@ function Home() {
             <section className="rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-6">
                 <div className="max-w-3xl">
                     <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-                        3. Minimal Version &amp; Limitations &amp; Upcoming Roadmap
+                        3. Minimal Version, Limitations &amp; Upcoming Roadmap
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                         This release is a <strong>minimal functional version</strong> focused on core model inference and

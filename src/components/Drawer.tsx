@@ -149,7 +149,7 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 {/* Drawer Footer */}
                 <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Version 1.0.0</span>
+                        <span>Version 1.0.1</span>
                         <span className="flex items-center gap-1.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                             Operational

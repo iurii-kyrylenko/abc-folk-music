@@ -1,4 +1,6 @@
-import { streamTuneFn, type GenerateInput } from '#/server/stream-tune'
+import { streamTuneFn } from '#/server/stream-tune'
+import type { GenerateInput } from '#/types'
+import { base36ToBase10 } from '#/utils'
 import { useCallback, useRef, useState } from 'react'
 
 export function useTuneStream() {
@@ -24,8 +26,9 @@ export function useTuneStream() {
             abortRef.current = controller
 
             try {
+                const seed = input.seed ? base36ToBase10(input.seed) : undefined;
                 const stream = await streamTuneFn({
-                    data: input,
+                    data: { ...input, seed },
                     signal: controller.signal,
                 })
 
