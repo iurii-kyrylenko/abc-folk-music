@@ -75,12 +75,14 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
             >
                 {/* Drawer Header */}
                 <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
-                    <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-sm">
-                            <BrandIcon />
+                    <Link to="/" onClick={onClose}>
+                        <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-sm">
+                                <BrandIcon />
+                            </div>
+                            <span className="font-bold text-lg tracking-tight">FMG</span>
                         </div>
-                        <span className="font-bold text-lg tracking-tight">FMG</span>
-                    </div>
+                    </Link>
 
                     {/* Close Drawer Button */}
                     <button
@@ -105,12 +107,12 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <span>Dashboard</span>
                     </DrawerNavItem>
 
-                    <DrawerNavItem to="/generate" dataNav="generate" onClose={onClose}>
+                    <DrawerNavItem to="/generate" dataNav="generate" search={true} onClose={onClose}>
                         <BrandIcon className="w-5 h-5 shrink-0" />
                         <span>Generate Tune</span>
                     </DrawerNavItem>
 
-                    <DrawerNavItem to="/play" dataNav="generate" onClose={onClose}>
+                    <DrawerNavItem to="/play" dataNav="play" search={true} onClose={onClose}>
                         <BrandIcon className="w-5 h-5 shrink-0" />
                         <span>Play Tune</span>
                     </DrawerNavItem>

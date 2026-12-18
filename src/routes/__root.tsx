@@ -14,12 +14,27 @@ import type { QueryClient } from "@tanstack/react-query"
 import { RootComponent } from "#/components/RootComponent"
 import { getThemeServerFn } from "#/server/theme"
 import { ThemeProvider } from "#/components/theme-provider"
+import z from "zod"
 
 interface MyRouterContext {
     queryClient: QueryClient
 }
 
+const searchParamsSchema = z.object({
+    abc_notation: z.string().optional(),
+    generate_input: z
+        .object({
+            prompt: z.string(),
+            max_new_tokens: z.number().optional(),
+            temperature: z.number().optional(),
+            top_k: z.number().optional(),
+            seed: z.string().optional(),
+        })
+        .optional(),
+});
+
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+    validateSearch: searchParamsSchema,
     head: () => ({
         meta: [
             {

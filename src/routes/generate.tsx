@@ -3,7 +3,7 @@ import { Severity, useNotification } from "#/components/notifications";
 import { useTuneStream } from "#/components/useTuneStream";
 import type { GenerateInput } from "#/types";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const Route = createFileRoute("/generate")({
     loader: () => ({ pageName: "Generate Tune" }),
@@ -11,11 +11,27 @@ export const Route = createFileRoute("/generate")({
 });
 
 function RouteComponent() {
-    const [prompt, setPrompt] = useState('X:3\nT:Tune\nM:3/4\nQ:1/4=200\nK:C\n|:"C"');
-    const [maxNewTokens, setMaxNewTokens] = useState<string>("1500");
-    const [temperature, setTemperature] = useState<string>("0.8");
-    const [topK, setTopK] = useState<string>("15");
-    const [seed, setSeed] = useState<string>("");
+    const search = Route.useSearch();
+    const navigate = Route.useNavigate();
+    const saved = search.generate_input;
+
+    const [prompt, setPrompt] = useState(
+        saved?.prompt ?? 'X:3\nT:Tune\nM:3/4\nQ:1/4=200\nK:C\n|:"C"'
+    );
+
+    const [maxNewTokens, setMaxNewTokens] = useState<string>(
+        saved?.max_new_tokens?.toString() ?? "1500"
+    );
+
+    const [temperature, setTemperature] = useState<string>(
+        saved?.temperature?.toString() ?? "0.8"
+    );
+
+    const [topK, setTopK] = useState<string>(
+        saved?.top_k?.toString() ?? "15"
+    );
+
+    const [seed, setSeed] = useState<string>(saved?.seed ?? "")
 
     const [copied, setCopied] = useState(false);
     const { abcText, isStreaming, error, generate, stop } = useTuneStream();
@@ -36,11 +52,28 @@ function RouteComponent() {
             ...(maxNewTokens !== "" && { max_new_tokens: Number(maxNewTokens) }),
             ...(temperature !== "" && { temperature: Number(temperature) }),
             ...(topK !== "" && { top_k: Number(topK) }),
-            seed,
+            ...(seed !== "" && { seed }),
         };
+
+        navigate({
+            search: (prev) => ({ ...prev, generate_input: payload }),
+            replace: true,
+        });
 
         generate(payload);
     };
+
+    // Update abc_notation once streaming finishes without error
+    const wasStreamingRef = useRef(false);
+    useEffect(() => {
+        if (wasStreamingRef.current && !isStreaming && !error && abcText) {
+            navigate({
+                search: (prev) => ({ ...prev, abc_notation: abcText }),
+                replace: true,
+            })
+        }
+        wasStreamingRef.current = isStreaming;
+    }, [isStreaming, error, abcText, navigate]);
 
     const inputClasses =
         "w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50";
@@ -98,7 +131,7 @@ function RouteComponent() {
                             type="number"
                             min={0}
                             max={2}
-                            step={0.05}
+                            step={0.01}
                             placeholder="Default"
                             value={temperature}
                             onChange={(e) => setTemperature(e.target.value)}
@@ -166,7 +199,7 @@ function RouteComponent() {
                         <Link
                             className="ml-auto rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-medium transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
                             to="/play"
-                            search={{ abc: abcText }}
+                            search={(prev) => ({ ...prev, abc_notation: abcText })}
                         >
                             Play Tune
                         </Link>

@@ -117,10 +117,10 @@ function Home() {
                             Step 02
                         </span>
                         <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-                            Sampling Parameters (Optional)
+                            Seed &amp; Sampling Parameters (Optional)
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Set the sampling temperature. Provide a seed (a non-negative number in base-36 format, e.g. "myseed1" or "3fkw5") if you want to reproduce the exact result later; otherwise, leave it blank.
+                            Provide a seed (a non-negative number in base-36 format, e.g. "myseed1" or "3fkw5") if you want to reproduce the exact result later; otherwise, leave it blank.
                         </p>
                     </div>
 
@@ -144,7 +144,7 @@ function Home() {
                             Play, Edit &amp; Share
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Listen to the synthesized melody in <strong>Play Tune</strong> and edit the notation if needed. Share the URL from your browser&apos;s address bar to open the same tune on any device.
+                            Listen to the synthesized melody in <strong>Play Tune</strong> and edit the notation if needed. Share the URL from your browser&apos;s address bar to open the same tune on any device. Optionally go back to the <strong>Step 01</strong> to adjust prompt and sampling parameters.
                         </p>
                     </div>
                 </div>
