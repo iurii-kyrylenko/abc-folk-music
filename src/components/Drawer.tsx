@@ -3,13 +3,9 @@ import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useDismiss } from "./useDismiss";
 import {
-    AnalyticsIcon,
     BrandIcon,
     CloseIcon,
     DashboardIcon,
-    ProjectsIcon,
-    SettingsIcon,
-    TeamIcon,
 } from "./icons";
 
 type DrawerNavItemProps = LinkComponentProps & {
@@ -116,36 +112,6 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <BrandIcon className="w-5 h-5 shrink-0" />
                         <span>Play Tune</span>
                     </DrawerNavItem>
-
-                    {false && <>
-                        <DrawerNavItem to="/projects" dataNav="projects" onClose={onClose}>
-                            <ProjectsIcon className="w-5 h-5 shrink-0" />
-                            <span>Projects</span>
-                            <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                12
-                            </span>
-                        </DrawerNavItem>
-
-                        <DrawerNavItem to="/analytics" dataNav="analytics" onClose={onClose}>
-                            <AnalyticsIcon className="w-5 h-5 shrink-0" />
-                            <span>Analytics</span>
-                        </DrawerNavItem>
-
-                        <DrawerNavItem to="/team" dataNav="team" onClose={onClose}>
-                            <TeamIcon className="w-5 h-5 shrink-0" />
-                            <span>Team Members</span>
-                        </DrawerNavItem>
-
-                        <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
-                            <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
-                                System
-                            </p>
-                            <DrawerNavItem to="/settings" dataNav="settings" onClose={onClose}>
-                                <SettingsIcon className="w-5 h-5 shrink-0" />
-                                <span>Settings</span>
-                            </DrawerNavItem>
-                        </div>
-                    </>}
                 </nav>
 
                 {/* Drawer Footer */}

@@ -5,7 +5,7 @@ import type { GenerateInput } from "#/types";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-export const Route = createFileRoute("/generate")({
+export const Route = createFileRoute("/_auth/generate")({
     loader: () => ({ pageName: "Generate Tune" }),
     component: RouteComponent,
 });

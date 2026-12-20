@@ -15,6 +15,7 @@ import { RootComponent } from "#/components/RootComponent"
 import { getThemeServerFn } from "#/server/theme"
 import { ThemeProvider } from "#/components/theme-provider"
 import z from "zod"
+import { getCurrentUserFn } from "#/server/users"
 
 interface MyRouterContext {
     queryClient: QueryClient
@@ -59,6 +60,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         ],
     }),
     shellComponent: RootDocument,
+    beforeLoad: async () => ({ user: await getCurrentUserFn() }),
     loader: async () => ({ theme: await getThemeServerFn() }),
 })
 

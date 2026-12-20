@@ -1,9 +1,10 @@
 import { useRef } from "react";
-import { Link, useMatches } from "@tanstack/react-router";
+import { Link, useMatches, useRouteContext } from "@tanstack/react-router";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { UserMenu } from "./UserMenu";
 import { useDismiss } from "./useDismiss";
-import { BrandIcon, ChevronDownIcon, MenuIcon } from "./icons";
+import { BrandIcon, ChevronDownIcon, MenuIcon, UserIcon } from "./icons";
+import { getEmailInitials } from "#/utils";
 
 export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuToggle, onUserMenuClose }:
     { isDrawerOpen: boolean, isUserMenuOpen: boolean, onDrawerOpen: () => void, onUserMenuToggle: () => void, onUserMenuClose: () => void }) {
@@ -20,6 +21,8 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
         onDismiss: onUserMenuClose,
         ref: userMenuContainerRef,
     });
+
+    const { user } = useRouteContext({ strict: false });
 
     return (
         <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
@@ -65,7 +68,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <ThemeSwitcher />
 
-                    {false && <div ref={userMenuContainerRef} className="relative">
+                    {true && <div ref={userMenuContainerRef} className="relative">
                         {/* User Profile Button */}
                         <button
                             id="user-menu-btn"
@@ -75,11 +78,14 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                             className="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
                             onClick={onUserMenuToggle}
                         >
+                            {user && <>
                             <img
-                                src="https://placehold.co/100x100/4f46e5/ffffff?text=JD"
+                                src={`https://placehold.co/100x100/4f46e5/ffffff?text=${getEmailInitials(user.email)}`}
                                 alt="User Avatar"
                                 className="w-8 h-8 rounded-lg object-cover shadow-sm" />
-                            <span className="text-sm font-medium hidden md:inline-block">Jane Doe</span>
+                            <span className="text-sm font-medium hidden md:inline-block">{user.name}</span>
+                            </>}
+                            {!user && <UserIcon className="w-5 h-5 text-slate-400" />}
                             <ChevronDownIcon className="w-4 h-4 text-slate-400 hidden sm:block" />
                         </button>
 
