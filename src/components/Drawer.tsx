@@ -3,9 +3,11 @@ import { Link, type LinkComponentProps } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useDismiss } from "./useDismiss";
 import {
-    BrandIcon,
+    NoteIcon,
     CloseIcon,
     DashboardIcon,
+    GenerateNoteIcon,
+    PlayNoteIcon,
 } from "./icons";
 
 type DrawerNavItemProps = LinkComponentProps & {
@@ -74,7 +76,7 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     <Link to="/" onClick={onClose}>
                         <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-sm">
-                                <BrandIcon />
+                                <NoteIcon />
                             </div>
                             <span className="font-bold text-lg tracking-tight">FMG</span>
                         </div>
@@ -104,12 +106,12 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     </DrawerNavItem>
 
                     <DrawerNavItem to="/generate" dataNav="generate" search={true} onClose={onClose}>
-                        <BrandIcon className="w-5 h-5 shrink-0" />
+                        <GenerateNoteIcon className="w-5 h-5 shrink-0" />
                         <span>Generate Tune</span>
                     </DrawerNavItem>
 
                     <DrawerNavItem to="/play" dataNav="play" search={true} onClose={onClose}>
-                        <BrandIcon className="w-5 h-5 shrink-0" />
+                        <PlayNoteIcon className="w-5 h-5 shrink-0" />
                         <span>Play Tune</span>
                     </DrawerNavItem>
                 </nav>

@@ -3,7 +3,7 @@ import { Link, useMatches, useRouteContext } from "@tanstack/react-router";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { UserMenu } from "./UserMenu";
 import { useDismiss } from "./useDismiss";
-import { BrandIcon, ChevronDownIcon, MenuIcon, UserIcon } from "./icons";
+import { NoteIcon, ChevronDownIcon, MenuIcon, UserIcon } from "./icons";
 import { getEmailInitials } from "#/utils";
 
 export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuToggle, onUserMenuClose }:
@@ -50,7 +50,7 @@ export function Appbar({ isDrawerOpen, isUserMenuOpen, onDrawerOpen, onUserMenuT
                         className="nav-trigger flex items-center gap-2.5 shrink-0 group focus:outline-none"
                     >
                         <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-sm group-hover:shadow-md transition-all">
-                            <BrandIcon />
+                            <NoteIcon />
                         </div>
                         <span className="font-bold text-lg tracking-tight hidden sm:inline-block">FMG</span>
                     </Link>

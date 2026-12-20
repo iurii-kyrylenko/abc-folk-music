@@ -1,8 +1,32 @@
 import type { SVGProps } from "react";
 
-export const BrandIcon = ({ className = "w-5 h-5", ...props }: SVGProps<SVGSVGElement>) => (
+export const NoteIcon = ({ className = "w-5 h-5", ...props }: SVGProps<SVGSVGElement>) => (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" {...props}>
         <path d="M12.5 2.5C12.5 2.22 12.72 2 13 2C13.24 2 13.45 2.17 13.49 2.41C13.9 4.5 15.6 5.6 17.3 7.1C19.2 8.8 20.2 11.4 19.3 14.1C18.9 15.2 18.2 16.1 17.4 16.8C17.15 17.02 16.77 16.98 16.58 16.71C16.42 16.49 16.46 16.19 16.66 16C17.8 14.9 18.2 13.2 17.7 11.6C17.1 9.7 15.5 8.5 13.7 7.8V17.6C13.7 20.1 11.3 22 8.5 22C5.8 22 4 20.3 4 18.2C4 16 6.2 14.2 9 14.2C10.5 14.2 11.8 14.7 12.5 15.5V2.5Z" />
+    </svg>
+);
+
+export const GenerateNoteIcon = ({ className = "w-5 h-5", ...props }: SVGProps<SVGSVGElement>) => (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+        {/* Original Note */}
+        <path d="M12.5 2.5C12.5 2.22 12.72 2 13 2C13.24 2 13.45 2.17 13.49 2.41C13.9 4.5 15.6 5.6 17.3 7.1C19.2 8.8 20.2 11.4 19.3 14.1C18.9 15.2 18.2 16.1 17.4 16.8C17.15 17.02 16.77 16.98 16.58 16.71C16.42 16.49 16.46 16.19 16.66 16C17.8 14.9 18.2 13.2 17.7 11.6C17.1 9.7 15.5 8.5 13.7 7.8V17.6C13.7 20.1 11.3 22 8.5 22C5.8 22 4 20.3 4 18.2C4 16 6.2 14.2 9 14.2C10.5 14.2 11.8 14.7 12.5 15.5V2.5Z" />
+        {/* Sparkle badge (top-left open space) */}
+        <path d="M6.5 3.5L7.4 6.1L10 7L7.4 7.9L6.5 10.5L5.6 7.9L3 7L5.6 6.1L6.5 3.5Z" />
+    </svg>
+);
+
+export const PlayNoteIcon = ({ className = "w-5 h-5", ...props }: SVGProps<SVGSVGElement>) => (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+        {/* Original Note */}
+        <path d="M12.5 2.5C12.5 2.22 12.72 2 13 2C13.24 2 13.45 2.17 13.49 2.41C13.9 4.5 15.6 5.6 17.3 7.1C19.2 8.8 20.2 11.4 19.3 14.1C18.9 15.2 18.2 16.1 17.4 16.8C17.15 17.02 16.77 16.98 16.58 16.71C16.42 16.49 16.46 16.19 16.66 16C17.8 14.9 18.2 13.2 17.7 11.6C17.1 9.7 15.5 8.5 13.7 7.8V17.6C13.7 20.1 11.3 22 8.5 22C5.8 22 4 20.3 4 18.2C4 16 6.2 14.2 9 14.2C10.5 14.2 11.8 14.7 12.5 15.5V2.5Z" />
+        {/* Outlined play badge (bottom-right open space) */}
+        <path
+            d="M16.5 14.8L21.5 18L16.5 21.2V14.8Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+        />
     </svg>
 );
 
@@ -70,6 +94,26 @@ export const SettingsIcon = ({ className = "w-5 h-5", ...props }: SVGProps<SVGSV
 export const UserIcon = ({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) => (
     <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true" {...props}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+    </svg>
+);
+
+export const AddUserIcon = ({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) => (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+        />
+    </svg>
+);
+
+export const SignInIcon = ({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) => (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+        />
     </svg>
 );
 

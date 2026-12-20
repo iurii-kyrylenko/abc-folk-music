@@ -1,7 +1,7 @@
 import { Link, useRouteContext, useRouter } from "@tanstack/react-router";
 import clsx from "clsx";
 import { Severity, useNotification } from "./notifications";
-import { SettingsIcon, SignOutIcon, UserIcon } from "./icons";
+import { AddUserIcon, SettingsIcon, SignInIcon, SignOutIcon, UserIcon } from "./icons";
 import { logoutFn } from "#/server/users";
 
 export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
@@ -65,7 +65,7 @@ export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
                         className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         onClick={onClose}
                     >
-                        <UserIcon className="w-4 h-4 text-slate-400" />
+                        <SignInIcon className="w-4 h-4 text-slate-400" />
                         Login
                     </Link>
                     <Link
@@ -74,7 +74,7 @@ export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
                         className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         onClick={onClose}
                     >
-                        <UserIcon className="w-4 h-4 text-slate-400" />
+                        <AddUserIcon className="w-4 h-4 text-slate-400" />
                         Register
                     </Link>
                 </>}
