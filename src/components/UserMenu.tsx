@@ -12,6 +12,7 @@ export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
     const handleLogout = async () => {
         await logoutFn();
         await router.invalidate();
+        router.navigate({ to: "/" });
         notify({ message: "You were logged out", severity: Severity.MSG });
         onClose();
     };
@@ -48,15 +49,15 @@ export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
                         <SettingsIcon className="w-4 h-4 text-slate-400" />
                         Preferences
                     </Link>
-                    <Link
-                        to="/"
-                        data-nav="logout"
+                    <button
+                        id="logout-btn"
+                        type="button"
                         className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                         onClick={handleLogout}
                     >
                         <SignOutIcon />
-                        Logout
-                    </Link>
+                        Sign Out
+                    </button>
                 </>}
                 {!user && <>
                     <Link

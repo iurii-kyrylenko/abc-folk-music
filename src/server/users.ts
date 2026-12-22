@@ -1,8 +1,14 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
+import { promisify } from "node:util";
 import { createServerFn } from "@tanstack/react-start";
-import { getAppSession } from "./session";
-import { ObjectId } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
+import z from "zod";
 import { connectToDatabase } from "#/lib/db";
+import { getAppSession } from "./session";
+
+const scryptAsync = promisify(crypto.scrypt);
+const SCRYPT_KEYLEN = 64;
+const USER_COLLATION = { locale: "en", strength: 2 } as const;
 
 interface UserDoc {
     _id: ObjectId;
@@ -12,45 +18,129 @@ interface UserDoc {
     salt: string;
 }
 
-export const getCurrentUserFn = createServerFn({ method: 'GET' }).handler(
-    async () => {
+export interface PublicUser {
+    _id: string;
+    email: string;
+    name: string;
+}
+
+const loginSchema = z.object({
+    name: z.string().trim().min(1, "User name is required").max(100),
+    password: z.string().min(1, "Password is required").max(200),
+    redirectTo: z.string().optional().default("/"),
+});
+
+const registerSchema = z.object({
+    name: z.string().trim().min(5, "Name too short!").max(100),
+    email: z.string().trim().toLowerCase().email("Invalid email format!").max(254),
+    password: z.string().min(8, "Password too short!").max(200),
+    token: z.string().min(1, "reCAPTCHA token is required"),
+});
+
+function sanitizeRedirect(redirectTo: string | undefined): string {
+    if (!redirectTo || !redirectTo.startsWith("/") || redirectTo.startsWith("//")) {
+        return "/";
+    }
+    return redirectTo;
+}
+
+async function hashPassword(password: string): Promise<{ salt: string; hash: string }> {
+    const salt = crypto.randomBytes(16).toString("hex");
+    const derived = (await scryptAsync(password, salt, SCRYPT_KEYLEN)) as Buffer;
+    return { salt, hash: derived.toString("hex") };
+}
+
+async function verifyPassword(password: string, hashHex: string, salt: string): Promise<boolean> {
+    const stored = Buffer.from(hashHex, "hex");
+    if (stored.length !== SCRYPT_KEYLEN) {
+        return false;
+    }
+
+    const derived = (await scryptAsync(password, salt, SCRYPT_KEYLEN)) as Buffer;
+    return crypto.timingSafeEqual(stored, derived);
+}
+
+async function verifyRecaptcha(token: string, expectedAction: string): Promise<void> {
+    const apiBase = process.env.RECAPTCHA_API;
+    const secret = process.env.RECAPTCHA_SECRET;
+
+    if (!apiBase || !secret) {
+        throw new Error("reCAPTCHA environment variables are not configured");
+    }
+
+    const verifyUrl = new URL("siteverify", apiBase.endsWith("/") ? apiBase : `${apiBase}/`);
+    const body = new URLSearchParams({ secret, response: token });
+
+    const response = await fetch(verifyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to verify reCAPTCHA token");
+    }
+
+    const verification = (await response.json()) as {
+        success?: boolean;
+        score?: number;
+        action?: string;
+    };
+
+    if (!verification.success) {
+        throw new Error("Invalid token");
+    }
+
+    if (typeof verification.score !== "number" || verification.score < 0.5) {
+        throw new Error("Bot detected");
+    }
+
+    if (verification.action !== expectedAction) {
+        throw new Error("Action mismatch");
+    }
+}
+
+export const getCurrentUserFn = createServerFn({ method: "GET" }).handler(
+    async (): Promise<PublicUser | null> => {
         const session = await getAppSession();
         const userId = session.sub;
 
-        if (!userId) {
+        if (!userId || !ObjectId.isValid(userId)) {
+            if (userId) {
+                session.destroy();
+            }
             return null;
         }
 
         const db = await connectToDatabase();
-
-        const user = await db
-            .collection<UserDoc>("users")
-            .findOne({ _id: new ObjectId(userId) });
+        const user = await db.collection<UserDoc>("users").findOne(
+            { _id: new ObjectId(userId) },
+            { projection: { hash: 0, salt: 0 } },
+        );
 
         if (!user) {
+            session.destroy();
             return null;
         }
 
-        const { _id, hash, salt, ...rest } = user;
-
-        return { _id: _id.toString(), ...rest };
+        return {
+            _id: user._id.toString(),
+            email: user.email,
+            name: user.name,
+        };
     },
 );
-export const loginFn = createServerFn({ method: "POST" })
-    .validator((data: { name: string; password: string; redirectTo: string }) => data)
-    .handler(async ({ data }) => {
-        const db = await connectToDatabase();
 
+export const loginFn = createServerFn({ method: "POST" })
+    .validator(loginSchema)
+    .handler(async ({ data }): Promise<string> => {
+        const db = await connectToDatabase();
         const user = await db
             .collection<UserDoc>("users")
-            .findOne({ name: data.name });
+            .findOne({ name: data.name }, { collation: USER_COLLATION });
 
-        if (!user) {
-            throw new Error(`User ${data.name} is not registered`);
-        }
-
-        if (!checkPassword(data.password, user.hash, user.salt)) {
-            throw new Error("Password does not match");
+        if (!user || !(await verifyPassword(data.password, user.hash, user.salt))) {
+            throw new Error("Invalid username or password");
         }
 
         const session = await getAppSession();
@@ -59,65 +149,34 @@ export const loginFn = createServerFn({ method: "POST" })
         session.name = user.name;
         await session.save();
 
-        return data.redirectTo;
+        return sanitizeRedirect(data.redirectTo);
     });
 
 export const registerFn = createServerFn({ method: "POST" })
-    .validator((data: { name: string; email: string; password: string, token: string }) => data)
-    .handler(async ({ data }) => {
-        // Verify reCaptcha token
-        const response = await fetch(`${process.env.RECAPTCHA_API}siteverify`, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: `secret=${process.env.RECAPTCHA_SECRET}&response=${data.token}`,
-        });
+    .validator(registerSchema)
+    .handler(async ({ data }): Promise<void> => {
+        await verifyRecaptcha(data.token, "register");
 
-        const verification = await response.json();
-
-        if (!verification.success) {
-            // Token was invalid, expired, or secret key was wrong
-            throw new Error("Invalid token");
-        }
-
-        if (verification.score < 0.5) {
-            // Likely a bot, even though success was true
-            throw new Error("Bot detected");
-        }
-
-        if (verification.action !== "register") {
-            // Prevents using a token from a different part of the site
-            throw new Error("Action mismatch");
-        }
-
-        // Add user to mongoDb users collection
         const db = await connectToDatabase();
+        const users = db.collection<Omit<UserDoc, "_id">>("users");
+        const { salt, hash } = await hashPassword(data.password);
 
-        let user = await db
-            .collection<UserDoc>("users")
-            .findOne({ name: data.name });
-
-        if (user) {
-            throw new Error(`User "${data.name}" already registered!`);
-        }
-
-        user = await db
-            .collection<UserDoc>("users")
-            .findOne({ email: data.email });
-
-        if (user) {
-            throw new Error(`Email "${data.email}" already registered!`);
-        }
-
-        const hashData = hashPassword(data.password);
-
-        const { insertedId } = await db.collection<Omit<UserDoc, '_id'>>("users")
-            .insertOne({
+        let insertedId: ObjectId;
+        try {
+            const result = await users.insertOne({
                 name: data.name,
                 email: data.email,
-                ...hashData,
+                salt,
+                hash,
             });
+            insertedId = result.insertedId;
+        } catch (error) {
+            if (error instanceof MongoServerError && error.code === 11000) {
+                throw new Error("Username or email is already registered");
+            }
+            throw error;
+        }
 
-        // Create session
         const session = await getAppSession();
         session.sub = insertedId.toString();
         session.email = data.email;
@@ -125,16 +184,7 @@ export const registerFn = createServerFn({ method: "POST" })
         await session.save();
     });
 
-export const logoutFn = createServerFn({ method: "POST" }).handler(async () => {
+export const logoutFn = createServerFn({ method: "POST" }).handler(async (): Promise<void> => {
     const session = await getAppSession();
-    await session.destroy();
+    session.destroy();
 });
-
-const checkPassword = (password: string, hash: string, salt: string) =>
-    crypto.pbkdf2Sync(password, salt, 1000, 64, "sha1").toString("hex") === hash;
-
-const hashPassword = (password: string) => {
-    const salt = crypto.randomBytes(16).toString("hex");
-    const hash = crypto.pbkdf2Sync(password, salt, 1000, 64, "sha1").toString("hex");
-    return { salt, hash };
-};

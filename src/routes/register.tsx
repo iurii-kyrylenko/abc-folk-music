@@ -1,36 +1,29 @@
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { Severity, useNotification } from "#/components/notifications";
-import { getCurrentUserFn, registerFn } from "#/server/users";
-;
+import { registerFn } from "#/server/users";
 export const Route = createFileRoute('/register')({
-	beforeLoad: async () => {
-		if (await getCurrentUserFn()) {
+	beforeLoad: async ({ context }) => {
+		if (context.user) {
 			throw redirect({ to: "/" });
 		}
 	},
 	loader: () => ({ pageName: "Register" }),
-	component: RouteComponentWithGoogleReCaptchaProvider,
+	component: RouteComponent,
 });
-
-function RouteComponentWithGoogleReCaptchaProvider() {
-	return (
-		<GoogleReCaptchaProvider reCaptchaKey="6LdKF4MsAAAAAFzCax58eXM-J3aSAoNjf_1u_Rti">
-			<RouteComponent />
-		</GoogleReCaptchaProvider>
-	);
-}
 
 function RouteComponent() {
 	const notify = useNotification();
 	const { executeRecaptcha } = useGoogleReCaptcha();
+	const router = useRouter();
 	const navigate = Route.useNavigate();
 
 	const mutation = useMutation({
 		mutationFn: registerFn,
-		onSuccess: () => {
+		onSuccess: async () => {
 			notify({ message: "You were registered", severity: Severity.MSG });
+			await router.invalidate();
 			navigate({ to: "/" });
 		},
 		onError: (error) => {
@@ -39,7 +32,7 @@ function RouteComponent() {
 	});
 
 	const onFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault()
+		e.preventDefault();
 
 		if (!executeRecaptcha) {
 			notify({ message: "Execute recaptcha not yet available", severity: Severity.ERR });
@@ -54,7 +47,7 @@ function RouteComponent() {
 
 		const message =
 			name.length < 5 ? "Name too short!" :
-				!/(.+)@(.+){2,}\.(.+){2,}/.test(email) ? "Invaid email format!" :
+				!/(.+)@(.+){2,}\.(.+){2,}/.test(email) ? "Invalid email format!" :
 					password.length < 8 ? "Password too short!" :
 						password !== confirmation ? "Password and confirmation differ!" :
 							null;
@@ -110,7 +103,7 @@ function RouteComponent() {
 							name="password"
 							placeholder="Enter your password"
 							type="password"
-							autoComplete="current-password"
+							autoComplete="new-password"
 							className="border rounded-md p-2 w-full"
 							required
 						/>
@@ -132,6 +125,7 @@ function RouteComponent() {
 					<button
 						type="submit"
 						className="bg-blue-500 text-white py-2 px-4 rounded-md w-full"
+						disabled={mutation.isPending}
 					>
 						Register
 					</button>

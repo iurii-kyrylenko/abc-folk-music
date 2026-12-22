@@ -53,6 +53,30 @@ export function Footer() {
                         </a>
                     </div>
                 </div>
+
+                {/* reCAPTCHA Attribution */}
+                <p className="mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 text-center text-xs text-slate-500 dark:text-slate-500">
+                    This site is protected by reCAPTCHA and the Google{" "}
+                    <a
+                        href="https://policies.google.com/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+                    >
+                        Privacy Policy
+                    </a>{" "}
+                    and{" "}
+                    <a
+                        href="https://policies.google.com/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+                    >
+                        Terms of Service
+                    </a>{" "}
+                    apply.
+                </p>
+
             </div>
         </footer>
     );

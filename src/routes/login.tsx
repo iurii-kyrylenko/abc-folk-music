@@ -1,7 +1,7 @@
 import { Severity, useNotification } from "#/components/notifications";
-import { getCurrentUserFn, loginFn } from "#/server/users";
+import { loginFn } from "#/server/users";
 import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import z from "zod";
 
@@ -11,9 +11,13 @@ export const Route = createFileRoute("/login")({
     validateSearch: z.object({
         redirect: z.string().optional().catch(""),
     }),
-    beforeLoad: async ({ search }) => {
-        if (await getCurrentUserFn()) {
-            throw redirect({ to: search.redirect || fallback });
+    beforeLoad: async ({ context, search }) => {
+        const safeRedirect = search.redirect?.startsWith("/") && !search.redirect.startsWith("//")
+            ? search.redirect
+            : fallback;
+    
+        if (context.user) {
+            throw redirect({ to: safeRedirect });
         }
     },
     loader: () => ({ pageName: "Login" }),
@@ -23,12 +27,14 @@ export const Route = createFileRoute("/login")({
 function RouteComponent() {
     const search = Route.useSearch();
     const notify = useNotification();
+    const router = useRouter();
     const navigate = Route.useNavigate();
 
     const mutation = useMutation({
         mutationFn: loginFn,
-        onSuccess: (redirectTo) => {
+        onSuccess: async (redirectTo) => {
             notify({ message: "You were logged in", severity: Severity.MSG });
+            await router.invalidate();
             navigate({ to: redirectTo });
         },
         onError: (error) => {
@@ -87,6 +93,7 @@ function RouteComponent() {
                     <button
                         type="submit"
                         className="bg-blue-500 text-white py-2 px-4 rounded-md w-full"
+                        disabled={mutation.isPending}
                     >
                         Login
                     </button>

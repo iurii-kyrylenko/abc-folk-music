@@ -1,9 +1,8 @@
-import { getCurrentUserFn } from "#/server/users";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth")({
-    beforeLoad: async ({ location }) => {
-        const user = await getCurrentUserFn();
+    beforeLoad: async ({ context, location }) => {
+        const user = context.user;
 
         if (!user) {
             throw redirect({
