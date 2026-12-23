@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { ObjectId } from "mongodb";
 import z from "zod";
 import { connectToDatabase } from "#/lib/db";
+import { getAppSession } from "./session";
 
 const DRAFT_LIMIT = 300;
 
@@ -15,33 +16,36 @@ export interface DraftDoc {
     modified_at: Date;
 }
 
-const pushDraftSchema = z.object({
-    userId: z.string().refine((val) => ObjectId.isValid(val), {
-        message: "Invalid userId ObjectId",
-    }),
-    generateInput: z.object({
-        seed: z.string().min(1, "Seed must be at least 1 character"),
-        prompt: z.string().min(1, "Prompt must be at least 1 character"),
-        temperature: z.number().default(0.8),
-        top_k: z.number().int().default(15),
-        max_new_tokens: z.number().optional(),
-    }),
+const draftInputSchema = z.object({
+    seed: z.string().min(1, "Seed must be at least 1 character"),
+    prompt: z.string().min(1, "Prompt must be at least 1 character"),
+    temperature: z.number().default(0.8),
+    top_k: z.number().int().default(15),
+    max_new_tokens: z.number().optional(),
 });
 
+async function requireUserId(): Promise<ObjectId> {
+    const session = await getAppSession();
+    const userId = session.sub;
+    if (!userId || !ObjectId.isValid(userId)) {
+        throw new Error("Unauthorized");
+    }
+    return new ObjectId(userId);
+}
 export const pushDraft = createServerFn({ method: "POST" })
-    .validator(pushDraftSchema)
+    .validator(draftInputSchema)
     .handler(async ({ data }) => {
+        const userId = await requireUserId();
         const db = await connectToDatabase();
         const collection = db.collection<DraftDoc>("drafts");
-        const userId = new ObjectId(data.userId);
         const now = new Date();
 
         const filter = {
             user_id: userId,
-            seed: data.generateInput.seed,
-            temperature: data.generateInput.temperature,
-            top_k: data.generateInput.top_k,
-            prompt: data.generateInput.prompt,
+            seed: data.seed,
+            temperature: data.temperature,
+            top_k: data.top_k,
+            prompt: data.prompt,
         };
 
         const result = await collection.findOneAndUpdate(
@@ -60,7 +64,6 @@ export const pushDraft = createServerFn({ method: "POST" })
             throw new Error("Failed to upsert draft");
         }
 
-        // Remove oldest draft(s) if the user exceeds DRAFT_LIMIT
         const overflow = await collection
             .find({ user_id: userId }, { projection: { _id: 1 } })
             .sort({ modified_at: -1 })
@@ -81,34 +84,37 @@ export const pushDraft = createServerFn({ method: "POST" })
     });
 
 export const getPushStatus = createServerFn({ method: "GET" })
-    .validator(pushDraftSchema)
+    .validator(draftInputSchema)
     .handler(async ({ data }) => {
+        const userId = await requireUserId();
         const db = await connectToDatabase();
         const collection = db.collection<DraftDoc>("drafts");
 
-        const latest = await collection.findOne(
-            { user_id: new ObjectId(data.userId) },
-            {
-                sort: { modified_at: -1 },
-                projection: {
-                    prompt: 1,
-                    seed: 1,
-                    temperature: 1,
-                    top_k: 1,
+        const [latest, draftCount] = await Promise.all([
+            collection.findOne(
+                { user_id: userId },
+                {
+                    sort: { modified_at: -1 },
+                    projection: {
+                        prompt: 1,
+                        seed: 1,
+                        temperature: 1,
+                        top_k: 1,
+                    },
                 },
-            },
-        );
+            ),
+            collection.countDocuments({ user_id: userId }),
+        ]);
 
         if (!latest) {
-            return { canPush: true };
+            return { canPush: true, draftCount };
         }
 
-        const { prompt, seed, temperature, top_k } = data.generateInput;
         const isSameAsLatest =
-            latest.prompt === prompt &&
-            latest.seed === seed &&
-            latest.temperature === temperature &&
-            latest.top_k === top_k;
+            latest.prompt === data.prompt &&
+            latest.seed === data.seed &&
+            latest.temperature === data.temperature &&
+            latest.top_k === data.top_k;
 
-        return { canPush: !isSameAsLatest };
+        return { canPush: !isSameAsLatest, draftCount };
     });

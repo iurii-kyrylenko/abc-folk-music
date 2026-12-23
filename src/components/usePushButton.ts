@@ -2,9 +2,11 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import type { GenerateInput } from "#/types";
 import { useRouteContext } from "@tanstack/react-router";
 import { getPushStatus, pushDraft } from "#/server/drafts";
+import { Severity, useNotification } from "./notifications";
 
 export interface PushStatus {
     canPush: boolean;
+    draftCount: number;
 }
 
 export type PushableGenerateInput = GenerateInput & { seed: string };
@@ -24,20 +26,18 @@ export const pushStatusQueryOptions = (
         enabled: Boolean(userId) && isPushable(generateInput),
         queryFn: async (): Promise<PushStatus> => {
             if (!userId || !isPushable(generateInput)) {
-                return { canPush: false };
+                return { canPush: false, draftCount: 0 };
             }
             return getPushStatus({
-                data: {
-                    userId,
-                    generateInput,
-                },
+                data: generateInput,
             });
         },
     });
 
 export function usePushButton(generateInput: GenerateInput | undefined) {
     const queryClient = useQueryClient();
-    const { user } = useRouteContext({ strict: false })
+    const { user } = useRouteContext({ strict: false });
+    const notify = useNotification();
 
     const { data, isLoading } = useQuery(pushStatusQueryOptions(user?._id, generateInput));
 
@@ -46,17 +46,13 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
             if (!user?._id) {
                 throw new Error("User must be authenticated to push a draft");
             }
-            return pushDraft({
-                data: {
-                    userId: user._id,
-                    generateInput: input,
-                },
-            });
+            return pushDraft({ data: input });
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["push-status", user?._id, generateInput],
             });
+            notify({  message: "Draft created", severity: Severity.MSG });
         },
     });
 
@@ -70,6 +66,7 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
     return {
         isVisible,
         isPending: mutation.isPending,
+        draftCount: data?.draftCount ?? 0,
         handlePush,
     };
 }
