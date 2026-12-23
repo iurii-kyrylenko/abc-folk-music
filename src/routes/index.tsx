@@ -87,7 +87,8 @@ function Home() {
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                             The web frontend parses the generated ABC text in real time, engraving standard sheet music notation
-                            and synthesizing audio playback directly in the browser without external DAW software.
+                            and synthesizing audio playback directly in the browser without external DAW software. Parameters for
+                            generated tunes can also be persisted in a database across sessions.
                         </p>
                     </div>
                 </div>
@@ -108,7 +109,7 @@ function Home() {
                             Prompt
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Navigate to <strong>Generate Tune</strong> and optionally provide a custom ABC header and opening bars to guide the motif.
+                            After logging in, navigate to <strong>Generate Tune</strong> and optionally provide a custom ABC header and opening bars to guide the motif.
                         </p>
                     </div>
 
@@ -144,7 +145,7 @@ function Home() {
                             Play, Edit &amp; Share
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Listen to the synthesized melody in <strong>Play Tune</strong> and edit the notation if needed. Share the URL from your browser&apos;s address bar to open the same tune on any device. Optionally go back to the <strong>Step 01</strong> to adjust prompt and sampling parameters.
+                            Listen to the synthesized melody in <strong>Play Tune</strong> and edit the notation if needed. Share the URL from your browser&apos;s address bar to open the same tune on any device. You can also save your collection of parameters for generated tunes as <strong>drafts</strong> to revisit later, or go back to <strong>Step 01</strong> to adjust prompt and sampling parameters.
                         </p>
                     </div>
                 </div>
@@ -158,7 +159,7 @@ function Home() {
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                         This release is a <strong>minimal functional version</strong> focused on core model inference and
-                        in-browser ABC playback. Generated tunes are not persisted across sessions.
+                        in-browser ABC playback.
                     </p>
                     <p className="mt-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                         Because the underlying Transformer is compact (only <strong>4.8M parameters</strong>), it can
@@ -170,21 +171,21 @@ function Home() {
                             Planned Features
                         </h3>
                         <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm text-slate-700 dark:text-slate-300">
-                            <li className="flex items-start gap-2">
+                            {/* <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>User Accounts &amp; Authentication:</strong> Personal profiles to manage your compositions.</span>
-                            </li>
-                            <li className="flex items-start gap-2">
+                            </li> */}
+                            {/* <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>Tune Library Persistence:</strong> Save, organize, and edit generated ABC tunes in a database.</span>
-                            </li>
+                            </li> */}
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>Community Sharing:</strong> Publish tunes with shareable links and browse public collections.</span>
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span><strong>Tune Forking &amp; Variations:</strong> Use another user&apos;s tune as a seed prompt for new variations.</span>
+                                <span><strong>Diversity:</strong> Select models pre-trained on different dataset.</span>
                             </li>
                         </ul>
                     </div>

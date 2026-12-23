@@ -8,6 +8,7 @@ import {
     DashboardIcon,
     GenerateNoteIcon,
     PlayNoteIcon,
+    ListBulletIcon,
 } from "./icons";
 
 type DrawerNavItemProps = LinkComponentProps & {
@@ -114,12 +115,17 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <PlayNoteIcon className="w-5 h-5 shrink-0" />
                         <span>Play Tune</span>
                     </DrawerNavItem>
+
+                    <DrawerNavItem to="/drafts" dataNav="drafts" search={true} onClose={onClose}>
+                        <ListBulletIcon className="w-5 h-5 shrink-0" />
+                        <span>Drafts</span>
+                    </DrawerNavItem>
                 </nav>
 
                 {/* Drawer Footer */}
                 <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Version 1.1.0</span>
+                        <span>Version 1.1.2</span>
                         <span className="flex items-center gap-1.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                             Operational

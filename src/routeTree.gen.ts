@@ -14,6 +14,7 @@ import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AuthDraftsRouteImport } from './routes/_auth/drafts'
 import { Route as AuthGenerateRouteImport } from './routes/_auth/generate'
 import { Route as AuthPreferencesRouteImport } from './routes/_auth/preferences'
 import { Route as AuthProfileRouteImport } from './routes/_auth/profile'
@@ -42,6 +43,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthDraftsRoute = AuthDraftsRouteImport.update({
+  id: '/drafts',
+  path: '/drafts',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const AuthGenerateRoute = AuthGenerateRouteImport.update({
   id: '/generate',
   path: '/generate',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/play': typeof PlayRoute
   '/register': typeof RegisterRoute
+  '/drafts': typeof AuthDraftsRoute
   '/generate': typeof AuthGenerateRoute
   '/preferences': typeof AuthPreferencesRoute
   '/profile': typeof AuthProfileRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/play': typeof PlayRoute
   '/register': typeof RegisterRoute
+  '/drafts': typeof AuthDraftsRoute
   '/generate': typeof AuthGenerateRoute
   '/preferences': typeof AuthPreferencesRoute
   '/profile': typeof AuthProfileRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/play': typeof PlayRoute
   '/register': typeof RegisterRoute
+  '/_auth/drafts': typeof AuthDraftsRoute
   '/_auth/generate': typeof AuthGenerateRoute
   '/_auth/preferences': typeof AuthPreferencesRoute
   '/_auth/profile': typeof AuthProfileRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/play'
     | '/register'
+    | '/drafts'
     | '/generate'
     | '/preferences'
     | '/profile'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/play'
     | '/register'
+    | '/drafts'
     | '/generate'
     | '/preferences'
     | '/profile'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/play'
     | '/register'
+    | '/_auth/drafts'
     | '/_auth/generate'
     | '/_auth/preferences'
     | '/_auth/profile'
@@ -163,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/drafts': {
+      id: '/_auth/drafts'
+      path: '/drafts'
+      fullPath: '/drafts'
+      preLoaderRoute: typeof AuthDraftsRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/_auth/generate': {
       id: '/_auth/generate'
       path: '/generate'
@@ -188,12 +207,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteRouteChildren {
+  AuthDraftsRoute: typeof AuthDraftsRoute
   AuthGenerateRoute: typeof AuthGenerateRoute
   AuthPreferencesRoute: typeof AuthPreferencesRoute
   AuthProfileRoute: typeof AuthProfileRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthDraftsRoute: AuthDraftsRoute,
   AuthGenerateRoute: AuthGenerateRoute,
   AuthPreferencesRoute: AuthPreferencesRoute,
   AuthProfileRoute: AuthProfileRoute,

@@ -52,7 +52,10 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
             queryClient.invalidateQueries({
                 queryKey: ["push-status", user?._id, generateInput],
             });
-            notify({  message: "Draft created", severity: Severity.MSG });
+            queryClient.invalidateQueries({
+                queryKey: ["drafts"],
+            });
+            notify({ message: "Draft created", severity: Severity.MSG });
         },
     });
 

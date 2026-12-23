@@ -118,3 +118,64 @@ export const getPushStatus = createServerFn({ method: "GET" })
 
         return { canPush: !isSameAsLatest, draftCount };
     });
+
+export interface DraftDTO {
+    _id: string;
+    seed: string;
+    temperature: number;
+    top_k: number;
+    prompt: string;
+    modified_at: string;
+}
+
+export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Promise<DraftDTO[]> => {
+    const userId = await requireUserId();
+    const db = await connectToDatabase();
+    const collection = db.collection<DraftDoc>("drafts");
+
+    const docs = await collection
+        .find(
+            { user_id: userId },
+            {
+                projection: {
+                    user_id: 0,
+                },
+            },
+        )
+        .sort({ modified_at: -1 })
+        .toArray();
+
+    return docs.map((doc) => ({
+        _id: doc._id.toHexString(),
+        seed: doc.seed,
+        temperature: doc.temperature,
+        top_k: doc.top_k,
+        prompt: doc.prompt,
+        modified_at: doc.modified_at.toISOString(),
+    }));
+});
+
+const deleteDraftSchema = z.object({
+    id: z.string().refine((val) => ObjectId.isValid(val), {
+        message: "Invalid draft id",
+    }),
+});
+
+export const deleteDraft = createServerFn({ method: "POST" })
+    .validator(deleteDraftSchema)
+    .handler(async ({ data }) => {
+        const userId = await requireUserId();
+        const db = await connectToDatabase();
+        const collection = db.collection<DraftDoc>("drafts");
+
+        const result = await collection.deleteOne({
+            _id: new ObjectId(data.id),
+            user_id: userId,
+        });
+
+        if (result.deletedCount === 0) {
+            throw new Error("Draft not found");
+        }
+
+        return { ok: true, id: data.id };
+    });
