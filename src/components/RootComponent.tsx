@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { NotificationSink } from "./notifications";
 import { Footer } from "./Footer";
 import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+import { PushButton } from "./PushButton";
 
 export function RootComponent() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -28,6 +29,8 @@ export function RootComponent() {
                 onUserMenuToggle={handleUserMenuToggle}
                 onUserMenuClose={handleUserMenuClose}
             />
+
+            <PushButton />
 
             <Drawer isOpen={isDrawerOpen} onClose={handleDrawerClose} />
 
