@@ -86,30 +86,29 @@ export const pushDraft = createServerFn({ method: "POST" })
         };
     });
 
+export const getDraftCount = createServerFn({ method: "GET" }).handler(async (): Promise<number> => {
+    const userId = await requireUserId();
+    const db = await connectToDatabase();
+    return db.collection<DraftDoc>("drafts").countDocuments({ user_id: userId });
+});
+
 export const getPushStatus = createServerFn({ method: "GET" })
     .validator(draftInputSchema)
     .handler(async ({ data }) => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
+        const existing = await db.collection<DraftDoc>("drafts").findOne(
+            {
+                user_id: userId,
+                seed: data.seed,
+                temperature: data.temperature,
+                top_k: data.top_k,
+                prompt: data.prompt,
+            },
+            { projection: { _id: 1 } },
+        );
 
-        const [existing, draftCount] = await Promise.all([
-            collection.findOne(
-                {
-                    user_id: userId,
-                    seed: data.seed,
-                    temperature: data.temperature,
-                    top_k: data.top_k,
-                    prompt: data.prompt,
-                },
-                {
-                    projection: { _id: 1 },
-                },
-            ),
-            collection.countDocuments({ user_id: userId }),
-        ]);
-
-        return { canPush: !existing, draftCount };
+        return { canPush: !existing };
     });
 
 export interface DraftDTO {

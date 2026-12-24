@@ -6,7 +6,6 @@ import { Severity, useNotification } from "./notifications";
 
 export interface PushStatus {
     canPush: boolean;
-    draftCount: number;
 }
 
 export type PushableGenerateInput = GenerateInput & { seed: string };
@@ -26,7 +25,7 @@ export const pushStatusQueryOptions = (
         enabled: Boolean(userId) && isPushable(generateInput),
         queryFn: async (): Promise<PushStatus> => {
             if (!userId || !isPushable(generateInput)) {
-                return { canPush: false, draftCount: 0 };
+                return { canPush: false };
             }
             return getPushStatus({
                 data: generateInput,
@@ -53,6 +52,9 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
                 queryKey: ["push-status", user?._id, generateInput],
             });
             queryClient.invalidateQueries({
+                queryKey: ["draft-count", user?._id],
+            });
+            queryClient.invalidateQueries({
                 queryKey: ["drafts"],
             });
             notify({ message: "Draft created", severity: Severity.MSG });
@@ -69,7 +71,6 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
     return {
         isVisible,
         isPending: mutation.isPending,
-        draftCount: data?.draftCount ?? 0,
         handlePush,
     };
 }

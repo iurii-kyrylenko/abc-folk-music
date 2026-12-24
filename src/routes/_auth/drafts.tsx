@@ -177,6 +177,7 @@ function RouteComponent() {
         onSuccess: () => {
             setPendingDelete(null);
             queryClient.invalidateQueries({ queryKey: ["drafts"] });
+            queryClient.invalidateQueries({ queryKey: ["draft-count"] });
             queryClient.invalidateQueries({ queryKey: ["push-status"] });
             navigate({
                 search: (prev) => ({ ...prev, generate_input: undefined }),

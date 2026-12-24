@@ -1,10 +1,12 @@
 import { useSearch } from "@tanstack/react-router";
 import { usePushButton } from "./usePushButton";
 import { PushIcon } from "./icons";
+import { useDraftCount } from "./useDraftCount";
 
 export function PushButton() {
     const { generate_input } = useSearch({ from: "__root__" });
-    const { isVisible, isPending, draftCount, handlePush } = usePushButton(generate_input);
+    const { isVisible, isPending, handlePush } = usePushButton(generate_input);
+    const draftCount = useDraftCount();
 
     if (!isVisible) return null;
 
