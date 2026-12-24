@@ -32,7 +32,7 @@ function DraftCard({ draft, onGenerate, onRequestDelete, isDeleting }: DraftCard
                 />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-[1fr_1fr_3fr] gap-2">
                 <div className="space-y-1">
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         Temperature
@@ -71,7 +71,7 @@ function DraftCard({ draft, onGenerate, onRequestDelete, isDeleting }: DraftCard
             </div>
 
             <div className="mt-auto flex items-center justify-between pt-1">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-6">
                     <button
                         type="button"
                         onClick={() => onGenerate(draft)}
@@ -95,7 +95,7 @@ function DraftCard({ draft, onGenerate, onRequestDelete, isDeleting }: DraftCard
                 </div>
 
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {new Date(draft.modified_at).toLocaleString()}
+                    {new Date(draft.created_at).toLocaleString()}
                 </span>
             </div>
         </article>
@@ -132,7 +132,7 @@ function ConfirmDeleteModal({ draft, isDeleting, onCancel, onConfirm }: ConfirmD
                     <p className="text-sm text-slate-600 dark:text-slate-400">
                         Are you sure you want to delete the draft saved on{" "}
                         <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-200">
-                            {new Date(draft.modified_at).toLocaleString()}
+                            {new Date(draft.created_at).toLocaleString()}
                         </span>
                         ? This cannot be undone.
                     </p>

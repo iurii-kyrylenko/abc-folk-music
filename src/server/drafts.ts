@@ -13,7 +13,7 @@ export interface DraftDoc {
     temperature: number;
     top_k: number;
     prompt: string;
-    modified_at: Date;
+    created_at: Date;
 }
 
 const draftInputSchema = z.object({
@@ -32,6 +32,7 @@ async function requireUserId(): Promise<ObjectId> {
     }
     return new ObjectId(userId);
 }
+
 export const pushDraft = createServerFn({ method: "POST" })
     .validator(draftInputSchema)
     .handler(async ({ data }) => {
@@ -51,8 +52,10 @@ export const pushDraft = createServerFn({ method: "POST" })
         const result = await collection.findOneAndUpdate(
             filter,
             {
-                $set: { modified_at: now },
-                $setOnInsert: { _id: new ObjectId() },
+                $setOnInsert: {
+                    _id: new ObjectId(),
+                    created_at: now,
+                },
             },
             {
                 upsert: true,
@@ -66,7 +69,7 @@ export const pushDraft = createServerFn({ method: "POST" })
 
         const overflow = await collection
             .find({ user_id: userId }, { projection: { _id: 1 } })
-            .sort({ modified_at: -1 })
+            .sort({ created_at: -1 })
             .skip(DRAFT_LIMIT)
             .toArray();
 
@@ -79,7 +82,7 @@ export const pushDraft = createServerFn({ method: "POST" })
         return {
             ok: true,
             id: result._id.toHexString(),
-            modified_at: result.modified_at.toISOString(),
+            created_at: result.created_at.toISOString(),
         };
     });
 
@@ -90,33 +93,23 @@ export const getPushStatus = createServerFn({ method: "GET" })
         const db = await connectToDatabase();
         const collection = db.collection<DraftDoc>("drafts");
 
-        const [latest, draftCount] = await Promise.all([
+        const [existing, draftCount] = await Promise.all([
             collection.findOne(
-                { user_id: userId },
                 {
-                    sort: { modified_at: -1 },
-                    projection: {
-                        prompt: 1,
-                        seed: 1,
-                        temperature: 1,
-                        top_k: 1,
-                    },
+                    user_id: userId,
+                    seed: data.seed,
+                    temperature: data.temperature,
+                    top_k: data.top_k,
+                    prompt: data.prompt,
+                },
+                {
+                    projection: { _id: 1 },
                 },
             ),
             collection.countDocuments({ user_id: userId }),
         ]);
 
-        if (!latest) {
-            return { canPush: true, draftCount };
-        }
-
-        const isSameAsLatest =
-            latest.prompt === data.prompt &&
-            latest.seed === data.seed &&
-            latest.temperature === data.temperature &&
-            latest.top_k === data.top_k;
-
-        return { canPush: !isSameAsLatest, draftCount };
+        return { canPush: !existing, draftCount };
     });
 
 export interface DraftDTO {
@@ -125,7 +118,7 @@ export interface DraftDTO {
     temperature: number;
     top_k: number;
     prompt: string;
-    modified_at: string;
+    created_at: string;
 }
 
 export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Promise<DraftDTO[]> => {
@@ -142,7 +135,7 @@ export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Pro
                 },
             },
         )
-        .sort({ modified_at: -1 })
+        .sort({ created_at: -1 })
         .toArray();
 
     return docs.map((doc) => ({
@@ -151,7 +144,7 @@ export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Pro
         temperature: doc.temperature,
         top_k: doc.top_k,
         prompt: doc.prompt,
-        modified_at: doc.modified_at.toISOString(),
+        created_at: doc.created_at.toISOString(),
     }));
 });
 
