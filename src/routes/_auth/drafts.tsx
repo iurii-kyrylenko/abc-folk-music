@@ -9,7 +9,7 @@ import {
     unshareTune,
     type DraftDTO,
 } from "#/server/drafts";
-import { GenerateNoteIcon, TrashIcon } from "#/components/icons";
+import { GenerateNoteIcon, SpinnerIcon, TrashIcon } from "#/components/icons";
 import { Severity, useNotification } from "#/components/notifications";
 
 export const Route = createFileRoute("/_auth/drafts")({
@@ -226,6 +226,15 @@ function ShareTuneModal({
                     />
                 </div>
 
+                {isSharing && (
+                    <div className="flex items-center gap-2.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+                        <SpinnerIcon className="h-4 w-4 shrink-0" />
+                        <span>
+                            Generating tune… The backend may take 20–40 seconds to wake up on the free tier.
+                        </span>
+                    </div>
+                )}
+
                 <div className="flex items-center justify-end gap-2 pt-1">
                     <button
                         type="button"
@@ -241,8 +250,9 @@ function ShareTuneModal({
                             type="button"
                             onClick={onUnshare}
                             disabled={isBusy}
-                            className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-50 cursor-pointer"
                         >
+                            {isUnsharing && <SpinnerIcon className="h-3.5 w-3.5" />}
                             {isUnsharing ? "Unsharing..." : "Unshare"}
                         </button>
                     )}
@@ -250,8 +260,9 @@ function ShareTuneModal({
                     <button
                         type="submit"
                         disabled={isBusy || !trimmedName || isUnchanged}
-                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
                     >
+                        {(isSharing || isRenaming) && <SpinnerIcon className="h-3.5 w-3.5" />}
                         {isShared
                             ? isRenaming
                                 ? "Saving..."
