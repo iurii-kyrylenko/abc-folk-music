@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import z from "zod";
 import { connectToDatabase } from "#/lib/db";
 import { getAppSession } from "./session";
-import { generateTuneFn } from "./generate-tune";
+import { generateTune, generateTuneFn } from "./generate-tune";
 import { base36ToBase10 } from "#/utils";
 
 const DRAFT_LIMIT = 300;
@@ -223,14 +223,12 @@ export const shareTune = createServerFn({ method: "POST" })
             throw new Error("Draft not found");
         }
 
-        const abcNotation = await generateTuneFn({
-            data: {
-                prompt: draft.prompt,
-                max_new_tokens: 1500,
-                temperature: draft.temperature,
-                top_k: draft.top_k,
-                seed: base36ToBase10(draft.seed),
-            },
+        const abcNotation = await generateTune({
+            prompt: draft.prompt,
+            max_new_tokens: 1500,
+            temperature: draft.temperature,
+            top_k: draft.top_k,
+            seed: base36ToBase10(draft.seed),
         });
 
         const updated = await collection.updateOne(
