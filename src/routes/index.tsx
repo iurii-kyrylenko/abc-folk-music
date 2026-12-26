@@ -25,7 +25,8 @@ function Home() {
                 <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
                     An AI-assisted composition tool that generates traditional Irish and Celtic folk tunes directly in{' '}
                     <span className="font-medium text-slate-900 dark:text-slate-100">ABC notation</span>. Seed the model
-                    with musical metadata or an opening phrase, generate new melodies, and audition them right in your browser.
+                    with musical metadata or an opening phrase, generate new melodies, audition them in your browser, and
+                    publish your favorites to the community collection.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -40,6 +41,12 @@ function Home() {
                         className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors"
                     >
                         Open Player
+                    </Link>
+                    <Link
+                        to="/shared"
+                        className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors"
+                    >
+                        Browse Shared Tunes
                     </Link>
                 </div>
             </section>
@@ -83,12 +90,12 @@ function Home() {
 
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 p-5">
                         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                            Client Rendering &amp; Playback
+                            Client Rendering &amp; Sharing
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            The web frontend parses the generated ABC text in real time, engraving standard sheet music notation
-                            and synthesizing audio playback directly in the browser without external DAW software. Parameters for
-                            generated tunes can also be persisted in a database across sessions.
+                            The web frontend parses ABC text in real time, engraving standard sheet music notation and
+                            synthesizing audio playback directly in the browser without external DAW software. Drafts can be
+                            persisted in a database across sessions and published to the public <strong>Shared Tunes</strong> library.
                         </p>
                     </div>
                 </div>
@@ -142,10 +149,10 @@ function Home() {
                             Step 04
                         </span>
                         <h3 className="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
-                            Play, Edit &amp; Share
+                            Play, Save &amp; Share
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Listen to the synthesized melody in <strong>Play Tune</strong> and edit the notation if needed. Share the URL from your browser&apos;s address bar to open the same tune on any device. You can also save your collection of parameters for generated tunes as <strong>drafts</strong> to revisit later, or go back to <strong>Step 01</strong> to adjust prompt and sampling parameters.
+                            Listen to and edit the melody in <strong>Play Tune</strong>, or share the URL directly from your address bar. Save parameters as <strong>Drafts</strong> to revisit later—and click <strong>Share</strong> on any draft to give it a name and publish it to <strong>Shared Tunes</strong> (where you can rename or unshare it anytime).
                         </p>
                     </div>
                 </div>
@@ -158,8 +165,8 @@ function Home() {
                         3. Minimal Version, Limitations &amp; Upcoming Roadmap
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                        This release is a <strong>minimal functional version</strong> focused on core model inference and
-                        in-browser ABC playback.
+                        This release is a <strong>minimal functional version</strong> focused on core model inference,
+                        in-browser ABC playback, and community tune sharing.
                     </p>
                     <p className="mt-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                         Because the underlying Transformer is compact (only <strong>4.8M parameters</strong>), it can
@@ -179,10 +186,10 @@ function Home() {
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>Tune Library Persistence:</strong> Save, organize, and edit generated ABC tunes in a database.</span>
                             </li> */}
-                            <li className="flex items-start gap-2">
+                            {/* <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>Community Sharing:</strong> Publish tunes with shareable links and browse public collections.</span>
-                            </li>
+                            </li> */}
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span><strong>Diversity:</strong> Select models pre-trained on different dataset.</span>

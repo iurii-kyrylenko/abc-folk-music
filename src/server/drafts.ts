@@ -3,6 +3,8 @@ import { ObjectId } from "mongodb";
 import z from "zod";
 import { connectToDatabase } from "#/lib/db";
 import { getAppSession } from "./session";
+import { generateTuneFn } from "./generate-tune";
+import { base36ToBase10 } from "#/utils";
 
 const DRAFT_LIMIT = 300;
 
@@ -14,6 +16,19 @@ export interface DraftDoc {
     top_k: number;
     prompt: string;
     created_at: Date;
+    abc_notation?: string;
+    publish_name?: string;
+}
+
+export interface DraftDTO {
+    _id: string;
+    seed: string;
+    temperature: number;
+    top_k: number;
+    prompt: string;
+    created_at: string;
+    abc_notation?: string;
+    publish_name?: string;
 }
 
 const draftInputSchema = z.object({
@@ -111,15 +126,6 @@ export const getPushStatus = createServerFn({ method: "GET" })
         return { canPush: !existing };
     });
 
-export interface DraftDTO {
-    _id: string;
-    seed: string;
-    temperature: number;
-    top_k: number;
-    prompt: string;
-    created_at: string;
-}
-
 export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Promise<DraftDTO[]> => {
     const userId = await requireUserId();
     const db = await connectToDatabase();
@@ -144,6 +150,8 @@ export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Pro
         top_k: doc.top_k,
         prompt: doc.prompt,
         created_at: doc.created_at.toISOString(),
+        ...(doc.abc_notation !== undefined ? { abc_notation: doc.abc_notation } : {}),
+        ...(doc.publish_name !== undefined ? { publish_name: doc.publish_name } : {}),
     }));
 });
 
@@ -171,3 +179,208 @@ export const deleteDraft = createServerFn({ method: "POST" })
 
         return { ok: true, id: data.id };
     });
+
+export interface ShareTuneInput {
+    id: string
+    tuneName: string
+}
+
+export interface UnshareTuneInput {
+    id: string
+}
+
+export interface ShareTuneResponse {
+    id: string
+    isShared: boolean
+    tuneName?: string
+}
+
+const shareTuneSchema = z.object({
+    id: z.string().refine((val) => ObjectId.isValid(val), {
+        message: "Invalid draft id",
+    }),
+    tuneName: z
+        .string()
+        .trim()
+        .min(1, "Tune name is required")
+        .max(80, "Tune name must be 80 characters or less"),
+});
+
+export const shareTune = createServerFn({ method: "POST" })
+    .validator(shareTuneSchema)
+    .handler(async ({ data }): Promise<ShareTuneResponse> => {
+        const userId = await requireUserId();
+        const db = await connectToDatabase();
+        const collection = db.collection<DraftDoc>("drafts");
+        const draftId = new ObjectId(data.id);
+
+        const draft = await collection.findOne({
+            _id: draftId,
+            user_id: userId,
+        });
+
+        if (!draft) {
+            throw new Error("Draft not found");
+        }
+
+        const abcNotation = await generateTuneFn({
+            data: {
+                prompt: draft.prompt,
+                max_new_tokens: 1500,
+                temperature: draft.temperature,
+                top_k: draft.top_k,
+                seed: base36ToBase10(draft.seed),
+            },
+        });
+
+        const updated = await collection.updateOne(
+            {
+                _id: draftId,
+                user_id: userId,
+            },
+            {
+                $set: {
+                    abc_notation: abcNotation,
+                    publish_name: data.tuneName,
+                },
+            },
+        );
+
+        if (updated.matchedCount === 0) {
+            throw new Error("Draft not found");
+        }
+
+        return {
+            id: data.id,
+            isShared: true,
+            tuneName: data.tuneName,
+        };
+    });
+
+export const renameSharedTune = createServerFn({ method: "POST" })
+    .validator(shareTuneSchema)
+    .handler(async ({ data }): Promise<ShareTuneResponse> => {
+        const userId = await requireUserId();
+        const db = await connectToDatabase();
+        const collection = db.collection<DraftDoc>("drafts");
+        const draftId = new ObjectId(data.id);
+
+        const updated = await collection.updateOne(
+            {
+                _id: draftId,
+                user_id: userId,
+                publish_name: { $exists: true },
+            },
+            {
+                $set: {
+                    publish_name: data.tuneName,
+                },
+            },
+        );
+
+        if (updated.matchedCount === 0) {
+            throw new Error("Shared draft not found");
+        }
+
+        return {
+            id: data.id,
+            isShared: true,
+            tuneName: data.tuneName,
+        };
+    });
+
+export const unshareTune = createServerFn({ method: "POST" })
+    .validator(deleteDraftSchema)
+    .handler(async ({ data }): Promise<ShareTuneResponse> => {
+        const userId = await requireUserId();
+        const db = await connectToDatabase();
+        const collection = db.collection<DraftDoc>("drafts");
+        const draftId = new ObjectId(data.id);
+
+        const updated = await collection.updateOne(
+            {
+                _id: draftId,
+                user_id: userId,
+            },
+            {
+                $unset: {
+                    abc_notation: "",
+                    publish_name: "",
+                },
+            },
+        );
+
+        if (updated.matchedCount === 0) {
+            throw new Error("Draft not found");
+        }
+
+        return {
+            id: data.id,
+            isShared: false,
+        };
+    });
+
+export interface SharedTuneDTO {
+    _id: string;
+    user_name: string;
+    publish_name: string;
+    abc_notation: string;
+    created_at: string;
+}
+
+interface SharedTuneAggDoc {
+    _id: ObjectId;
+    publish_name: string;
+    abc_notation: string;
+    created_at: Date;
+    user_name: string;
+}
+
+export const getShared = createServerFn({ method: "GET" }).handler(
+    async (): Promise<SharedTuneDTO[]> => {
+        const db = await connectToDatabase();
+        const collection = db.collection<DraftDoc>("drafts");
+
+        const docs = await collection
+            .aggregate<SharedTuneAggDoc>([
+                {
+                    $match: {
+                        publish_name: { $exists: true, $ne: "" },
+                        abc_notation: { $exists: true, $ne: "" },
+                    },
+                },
+                {
+                    $sort: { created_at: -1 },
+                },
+                {
+                    $lookup: {
+                        from: "users",
+                        localField: "user_id",
+                        foreignField: "_id",
+                        pipeline: [{ $project: { _id: 0, name: 1 } }],
+                        as: "author",
+                    },
+                },
+                {
+                    $project: {
+                        _id: 1,
+                        publish_name: 1,
+                        abc_notation: 1,
+                        created_at: 1,
+                        user_name: {
+                            $ifNull: [{ $first: "$author.name" }, "Unknown"],
+                        },
+                    },
+                },
+            ])
+            .toArray();
+
+        return docs.map((doc) => ({
+            _id: doc._id.toHexString(),
+            user_name: doc.user_name,
+            publish_name: doc.publish_name,
+            abc_notation: doc.abc_notation,
+            created_at: doc.created_at.toISOString(),
+        }));
+    },
+);

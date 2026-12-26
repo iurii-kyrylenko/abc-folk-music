@@ -9,6 +9,7 @@ import {
     GenerateNoteIcon,
     PlayNoteIcon,
     ListBulletIcon,
+    ShareIcon,
 } from "./icons";
 import { useDraftCount } from "./useDraftCount";
 
@@ -104,6 +105,11 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     <DrawerNavItem to="/" dataNav="dashboard" onClose={onClose}>
                         <DashboardIcon className="w-5 h-5 shrink-0" />
                         <span>Dashboard</span>
+                    </DrawerNavItem>
+
+                    <DrawerNavItem to="/shared" dataNav="shared" onClose={onClose}>
+                        <ShareIcon className="w-5 h-5 shrink-0" />
+                        <span>Shared Tunes</span>
                     </DrawerNavItem>
 
                     <DrawerNavItem to="/generate" dataNav="generate" search={true} onClose={onClose}>
