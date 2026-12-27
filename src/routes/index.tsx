@@ -116,7 +116,7 @@ function Home() {
                             Prompt
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            After logging in, navigate to <strong>Generate Tune</strong> and optionally provide a custom ABC header and opening bars to guide the motif.
+                            After logging in, navigate to <strong>Generate Tune</strong> and provide a custom ABC header and opening bars to guide the motif.
                         </p>
                     </div>
 

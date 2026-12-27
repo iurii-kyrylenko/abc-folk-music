@@ -51,7 +51,7 @@ function DraftCard({
                     readOnly
                     value={draft.prompt}
                     rows={4}
-                    className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
+                    className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 [scrollbar-width:thin] [scrollbar-color:rgba(100,116,139,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/70 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700/70 dark:hover:[&::-webkit-scrollbar-thumb]:bg-slate-600"
                 />
             </div>
 
@@ -230,7 +230,7 @@ function ShareTuneModal({
                     <div className="flex items-center gap-2.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
                         <SpinnerIcon className="h-4 w-4 shrink-0" />
                         <span>
-                            Generating tune… The backend may take 20–40 seconds to wake up on the free tier.
+                            Generating tune… The backend may take 20–40 seconds to wake up.
                         </span>
                     </div>
                 )}

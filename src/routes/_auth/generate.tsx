@@ -1,4 +1,4 @@
-import { ArrowPathIcon, ClipboardIcon } from "#/components/icons";
+import { ArrowPathIcon, ClipboardIcon, SpinnerIcon } from "#/components/icons";
 import { Severity, useNotification } from "#/components/notifications";
 import { useTuneStream } from "#/components/useTuneStream";
 import type { GenerateInput } from "#/types";
@@ -180,9 +180,16 @@ function RouteComponent() {
                     <button
                         type="submit"
                         disabled={isStreaming}
-                        className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
                     >
-                        {isStreaming ? "Composing..." : "Generate Tune"}
+                        {isStreaming ? (
+                            <>
+                                <SpinnerIcon className="h-4 w-4" />
+                                Composing...
+                            </>
+                        ) : (
+                            "Generate Tune"
+                        )}
                     </button>
 
                     {isStreaming && (

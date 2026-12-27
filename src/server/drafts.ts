@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import z from "zod";
 import { connectToDatabase } from "#/lib/db";
 import { getAppSession } from "./session";
-import { generateTune, generateTuneFn } from "./generate-tune";
+import { generateTune } from "./generate-tune";
 import { base36ToBase10 } from "#/utils";
 
 const DRAFT_LIMIT = 300;
