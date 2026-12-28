@@ -11,7 +11,7 @@ import {
     ListBulletIcon,
     ShareIcon,
 } from "./icons";
-import { useDraftCount } from "./useDraftCount";
+import { useTuneCount } from "./useTuneCount";
 
 type DrawerNavItemProps = LinkComponentProps & {
     dataNav?: string;
@@ -48,7 +48,7 @@ function DrawerNavItem({ dataNav, children, onClose, ...linkProps }: DrawerNavIt
 
 export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     useDismiss({ isOpen, onDismiss: onClose });
-    const draftCount = useDraftCount();
+    const tuneCount = useTuneCount();
     const { user } = useRouteContext({ strict: false });
 
     return (
@@ -122,11 +122,11 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <span>Play Tune</span>
                     </DrawerNavItem>
 
-                    <DrawerNavItem to="/drafts" dataNav="drafts" search={true} onClose={onClose}>
+                    <DrawerNavItem to="/tunes" dataNav="tunes" search={true} onClose={onClose}>
                         <ListBulletIcon className="w-5 h-5 shrink-0" />
-                        <span>Drafts</span>
+                        <span>My Tunes</span>
                         {user && <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                            {draftCount}
+                            {tuneCount}
                         </span>}
                     </DrawerNavItem>
                 </nav>
@@ -134,7 +134,7 @@ export function Drawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 {/* Drawer Footer */}
                 <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Version 1.2.0</span>
+                        <span>Version 1.2.1</span>
                         <span className="flex items-center gap-1.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                             Operational

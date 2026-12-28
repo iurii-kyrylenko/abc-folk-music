@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { GenerateInput } from "#/types";
 import { useRouteContext } from "@tanstack/react-router";
-import { getPushStatus, pushDraft } from "#/server/drafts";
+import { getPushStatus, pushTune } from "#/server/tunes";
 import { Severity, useNotification } from "./notifications";
 
 export interface PushStatus {
@@ -43,21 +43,21 @@ export function usePushButton(generateInput: GenerateInput | undefined) {
     const mutation = useMutation({
         mutationFn: async (input: PushableGenerateInput) => {
             if (!user?._id) {
-                throw new Error("User must be authenticated to push a draft");
+                throw new Error("User must be authenticated to push a tune");
             }
-            return pushDraft({ data: input });
+            return pushTune({ data: input });
         },
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["push-status", user?._id, generateInput],
             });
             queryClient.invalidateQueries({
-                queryKey: ["draft-count", user?._id],
+                queryKey: ["tune-count", user?._id],
             });
             queryClient.invalidateQueries({
-                queryKey: ["drafts"],
+                queryKey: ["tunes"],
             });
-            notify({ message: "Draft created", severity: Severity.MSG });
+            notify({ message: "Tune created", severity: Severity.MSG });
         },
     });
 

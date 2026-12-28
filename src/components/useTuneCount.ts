@@ -1,19 +1,19 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
-import { getDraftCount } from "#/server/drafts";
+import { getTuneCount } from "#/server/tunes";
 
-export const draftCountQueryOptions = (userId: string | null | undefined) =>
+export const tuneCountQueryOptions = (userId: string | null | undefined) =>
     queryOptions({
-        queryKey: ["draft-count", userId] as const,
+        queryKey: ["tune-count", userId] as const,
         enabled: Boolean(userId),
         queryFn: async (): Promise<number> => {
             if (!userId) return 0;
-            return getDraftCount();
+            return getTuneCount();
         },
     });
 
-export function useDraftCount() {
+export function useTuneCount() {
     const { user } = useRouteContext({ strict: false });
-    const { data } = useQuery(draftCountQueryOptions(user?._id));
+    const { data } = useQuery(tuneCountQueryOptions(user?._id));
     return data ?? 0;
 }

@@ -2,18 +2,18 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-    deleteDraft,
-    getDrafts,
+    deleteTune,
+    getTunes,
     renameSharedTune,
     shareTune,
     unshareTune,
-    type DraftDTO,
-} from "#/server/drafts";
+    type TuneDTO,
+} from "#/server/tunes";
 import { GenerateNoteIcon, SpinnerIcon, TrashIcon } from "#/components/icons";
 import { Severity, useNotification } from "#/components/notifications";
 
-export const Route = createFileRoute("/_auth/drafts")({
-    loader: () => ({ pageName: "Drafts" }),
+export const Route = createFileRoute("/_auth/tunes")({
+    loader: () => ({ pageName: "My Tunes" }),
     component: RouteComponent,
 });
 
@@ -22,23 +22,23 @@ function extractDefaultTuneName(prompt: string): string {
     return match ? match[1].trim() : "";
 }
 
-interface DraftCardProps {
-    draft: DraftDTO;
-    onGenerate: (draft: DraftDTO) => void;
-    onOpenShareModal: (draft: DraftDTO) => void;
-    onRequestDelete: (draft: DraftDTO) => void;
+interface TuneCardProps {
+    tune: TuneDTO;
+    onGenerate: (tune: TuneDTO) => void;
+    onOpenShareModal: (tune: TuneDTO) => void;
+    onRequestDelete: (tune: TuneDTO) => void;
     sharedName?: string;
     isDeleting: boolean;
 }
 
-function DraftCard({
-    draft,
+function TuneCard({
+    tune,
     onGenerate,
     onOpenShareModal,
     onRequestDelete,
     sharedName,
     isDeleting,
-}: DraftCardProps) {
+}: TuneCardProps) {
     const isShared = sharedName !== undefined;
 
     return (
@@ -49,7 +49,7 @@ function DraftCard({
                 </label>
                 <textarea
                     readOnly
-                    value={draft.prompt}
+                    value={tune.prompt}
                     rows={4}
                     className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 [scrollbar-width:thin] [scrollbar-color:rgba(100,116,139,0.35)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/70 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700/70 dark:hover:[&::-webkit-scrollbar-thumb]:bg-slate-600"
                 />
@@ -63,7 +63,7 @@ function DraftCard({
                     <input
                         type="text"
                         readOnly
-                        value={draft.temperature}
+                        value={tune.temperature}
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
                     />
                 </div>
@@ -75,7 +75,7 @@ function DraftCard({
                     <input
                         type="text"
                         readOnly
-                        value={draft.top_k}
+                        value={tune.top_k}
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
                     />
                 </div>
@@ -87,7 +87,7 @@ function DraftCard({
                     <input
                         type="text"
                         readOnly
-                        value={draft.seed}
+                        value={tune.seed}
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 focus:outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
                     />
                 </div>
@@ -97,7 +97,7 @@ function DraftCard({
                 <div className="flex items-center gap-6">
                     <button
                         type="button"
-                        onClick={() => onGenerate(draft)}
+                        onClick={() => onGenerate(tune)}
                         aria-label="Open in generator"
                         title="Open in generator"
                         className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-indigo-500/10 hover:text-indigo-500 dark:text-slate-400 dark:hover:text-indigo-400 cursor-pointer"
@@ -107,7 +107,7 @@ function DraftCard({
 
                     <button
                         type="button"
-                        onClick={() => onOpenShareModal(draft)}
+                        onClick={() => onOpenShareModal(tune)}
                         aria-label={isShared ? `Manage shared tune: ${sharedName}` : "Share tune"}
                         title={isShared ? `Shared as "${sharedName}" — click to manage` : "Share tune"}
                         className={`inline-flex items-center justify-center rounded-lg px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${isShared
@@ -118,20 +118,20 @@ function DraftCard({
                         {isShared ? "Shared" : "Share"}
                     </button>
 
-                    <button
+                    {!isShared && <button
                         type="button"
-                        onClick={() => onRequestDelete(draft)}
+                        onClick={() => onRequestDelete(tune)}
                         disabled={isDeleting}
-                        aria-label="Delete draft"
-                        title="Delete draft"
+                        aria-label="Delete tune"
+                        title="Delete tune"
                         className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 dark:text-slate-400 dark:hover:text-red-400 cursor-pointer"
                     >
                         <TrashIcon className="w-4 h-4" />
-                    </button>
+                    </button>}
                 </div>
 
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {new Date(draft.created_at).toLocaleString()}
+                    {new Date(tune.created_at).toLocaleString()}
                 </span>
             </div>
         </article>
@@ -139,7 +139,7 @@ function DraftCard({
 }
 
 interface ShareTuneModalProps {
-    draft: DraftDTO;
+    tune: TuneDTO;
     currentSharedName?: string;
     isSharing: boolean;
     isRenaming: boolean;
@@ -151,7 +151,7 @@ interface ShareTuneModalProps {
 }
 
 function ShareTuneModal({
-    draft,
+    tune,
     currentSharedName,
     isSharing,
     isRenaming,
@@ -164,7 +164,7 @@ function ShareTuneModal({
     const isShared = currentSharedName !== undefined;
     const isBusy = isSharing || isRenaming || isUnsharing;
     const [tuneName, setTuneName] = useState(
-        () => currentSharedName ?? extractDefaultTuneName(draft.prompt),
+        () => currentSharedName ?? extractDefaultTuneName(tune.prompt),
     );
     const trimmedName = tuneName.trim();
     const isUnchanged = isShared && trimmedName === currentSharedName;
@@ -278,13 +278,13 @@ function ShareTuneModal({
 }
 
 interface ConfirmDeleteModalProps {
-    draft: DraftDTO;
+    tune: TuneDTO;
     isDeleting: boolean;
     onCancel: () => void;
     onConfirm: () => void;
 }
 
-function ConfirmDeleteModal({ draft, isDeleting, onCancel, onConfirm }: ConfirmDeleteModalProps) {
+function ConfirmDeleteModal({ tune, isDeleting, onCancel, onConfirm }: ConfirmDeleteModalProps) {
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
@@ -293,21 +293,21 @@ function ConfirmDeleteModal({ draft, isDeleting, onCancel, onConfirm }: ConfirmD
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="delete-draft-title"
+                aria-labelledby="delete-tune-title"
                 className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="space-y-1.5">
                     <h2
-                        id="delete-draft-title"
+                        id="delete-tune-title"
                         className="text-base font-semibold text-slate-900 dark:text-slate-100"
                     >
-                        Delete draft?
+                        Delete tune?
                     </h2>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                        Are you sure you want to delete the draft saved on{" "}
+                        Are you sure you want to delete the tune saved on{" "}
                         <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-200">
-                            {new Date(draft.created_at).toLocaleString()}
+                            {new Date(tune.created_at).toLocaleString()}
                         </span>
                         ? This cannot be undone.
                     </p>
@@ -340,12 +340,12 @@ function RouteComponent() {
     const navigate = Route.useNavigate();
     const queryClient = useQueryClient();
     const notify = useNotification();
-    const [pendingDelete, setPendingDelete] = useState<DraftDTO | null>(null);
-    const [pendingShare, setPendingShare] = useState<DraftDTO | null>(null);
+    const [pendingDelete, setPendingDelete] = useState<TuneDTO | null>(null);
+    const [pendingShare, setPendingShare] = useState<TuneDTO | null>(null);
 
-    const { data: drafts, isLoading, isError, error } = useQuery({
-        queryKey: ["drafts"],
-        queryFn: () => getDrafts(),
+    const { data: tunes, isLoading, isError, error } = useQuery({
+        queryKey: ["tunes"],
+        queryFn: () => getTunes(),
     });
 
     const shareMutation = useMutation({
@@ -353,7 +353,7 @@ function RouteComponent() {
             shareTune({ data: { id, tuneName } }),
         onSuccess: (result) => {
             setPendingShare(null);
-            queryClient.invalidateQueries({ queryKey: ["drafts"] });
+            queryClient.invalidateQueries({ queryKey: ["tunes"] });
             notify({ message: `Shared as "${result.tuneName}"`, severity: Severity.MSG });
         },
         onError: (err) => {
@@ -369,7 +369,7 @@ function RouteComponent() {
             renameSharedTune({ data: { id, tuneName } }),
         onSuccess: (result) => {
             setPendingShare(null);
-            queryClient.invalidateQueries({ queryKey: ["drafts"] });
+            queryClient.invalidateQueries({ queryKey: ["tunes"] });
             notify({ message: `Renamed to "${result.tuneName}"`, severity: Severity.MSG });
         },
         onError: (err) => {
@@ -384,7 +384,7 @@ function RouteComponent() {
         mutationFn: (id: string) => unshareTune({ data: { id } }),
         onSuccess: () => {
             setPendingShare(null);
-            queryClient.invalidateQueries({ queryKey: ["drafts"] });
+            queryClient.invalidateQueries({ queryKey: ["tunes"] });
             notify({ message: "Tune unshared", severity: Severity.MSG });
         },
         onError: (err) => {
@@ -396,36 +396,36 @@ function RouteComponent() {
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id: string) => deleteDraft({ data: { id } }),
+        mutationFn: (id: string) => deleteTune({ data: { id } }),
         onSuccess: () => {
             setPendingDelete(null);
-            queryClient.invalidateQueries({ queryKey: ["drafts"] });
-            queryClient.invalidateQueries({ queryKey: ["draft-count"] });
+            queryClient.invalidateQueries({ queryKey: ["tunes"] });
+            queryClient.invalidateQueries({ queryKey: ["tune-count"] });
             queryClient.invalidateQueries({ queryKey: ["push-status"] });
             navigate({
                 search: (prev) => ({ ...prev, generate_input: undefined }),
                 replace: true,
             });
-            notify({ message: "Draft deleted", severity: Severity.MSG });
+            notify({ message: "Tune deleted", severity: Severity.MSG });
         },
         onError: (err) => {
             notify({
-                message: err instanceof Error ? err.message : "Failed to delete draft",
+                message: err instanceof Error ? err.message : "Failed to delete tune",
                 severity: Severity.ERR,
             });
         },
     });
 
-    const handleGenerate = (draft: DraftDTO) => {
+    const handleGenerate = (tune: TuneDTO) => {
         navigate({
             to: "/generate",
             search: {
                 generate_input: {
-                    prompt: draft.prompt,
+                    prompt: tune.prompt,
                     max_new_tokens: 1500,
-                    temperature: draft.temperature,
-                    top_k: draft.top_k,
-                    seed: draft.seed,
+                    temperature: tune.temperature,
+                    top_k: tune.top_k,
+                    seed: tune.seed,
                 },
             },
         });
@@ -452,15 +452,15 @@ function RouteComponent() {
     if (isError) {
         return (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
-                Failed to load drafts: {error instanceof Error ? error.message : "Unknown error"}
+                Failed to load tunes: {error instanceof Error ? error.message : "Unknown error"}
             </div>
         );
     }
 
-    if (!drafts || drafts.length === 0) {
+    if (!tunes || tunes.length === 0) {
         return (
             <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                No drafts saved yet. Use the push button on a generated tune to save one here.
+                No tunes saved yet. Use the push button on a generated tune to save one here.
             </div>
         );
     }
@@ -468,16 +468,16 @@ function RouteComponent() {
     return (
         <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {drafts.map((draft) => (
-                    <DraftCard
-                        key={draft._id}
-                        draft={draft}
+                {tunes.map((tune) => (
+                    <TuneCard
+                        key={tune._id}
+                        tune={tune}
                         onGenerate={handleGenerate}
                         onOpenShareModal={setPendingShare}
                         onRequestDelete={setPendingDelete}
-                        sharedName={draft.publish_name}
+                        sharedName={tune.publish_name}
                         isDeleting={
-                            deleteMutation.isPending && deleteMutation.variables === draft._id
+                            deleteMutation.isPending && deleteMutation.variables === tune._id
                         }
                     />
                 ))}
@@ -485,7 +485,7 @@ function RouteComponent() {
 
             {pendingShare && (
                 <ShareTuneModal
-                    draft={pendingShare}
+                    tune={pendingShare}
                     currentSharedName={pendingShare.publish_name}
                     isSharing={shareMutation.isPending}
                     isRenaming={renameMutation.isPending}
@@ -503,7 +503,7 @@ function RouteComponent() {
 
             {pendingDelete && (
                 <ConfirmDeleteModal
-                    draft={pendingDelete}
+                    tune={pendingDelete}
                     isDeleting={deleteMutation.isPending}
                     onCancel={() => setPendingDelete(null)}
                     onConfirm={handleConfirmDelete}

@@ -197,3 +197,18 @@ export const SpinnerIcon = ({ className = "w-4 h-4" }: { className?: string }) =
         />
     </svg>
 );
+
+export const SaveIcon = ({ className = "w-4 h-4", ...props }: SVGProps<SVGSVGElement>) => (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true" {...props}>
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Z"
+        />
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M17 21v-8H7v8M7 3v5h8"
+        />
+    </svg>
+);

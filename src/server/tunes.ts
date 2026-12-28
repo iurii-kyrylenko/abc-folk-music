@@ -8,7 +8,7 @@ import { base36ToBase10 } from "#/utils";
 
 const DRAFT_LIMIT = 300;
 
-export interface DraftDoc {
+export interface TuneDoc {
     _id: ObjectId;
     user_id: ObjectId;
     seed: string;
@@ -20,7 +20,7 @@ export interface DraftDoc {
     publish_name?: string;
 }
 
-export interface DraftDTO {
+export interface TuneDTO {
     _id: string;
     seed: string;
     temperature: number;
@@ -31,7 +31,7 @@ export interface DraftDTO {
     publish_name?: string;
 }
 
-const draftInputSchema = z.object({
+const tuneInputSchema = z.object({
     seed: z.string().min(1, "Seed must be at least 1 character"),
     prompt: z.string().min(1, "Prompt must be at least 1 character"),
     temperature: z.number().default(0.8),
@@ -48,12 +48,12 @@ async function requireUserId(): Promise<ObjectId> {
     return new ObjectId(userId);
 }
 
-export const pushDraft = createServerFn({ method: "POST" })
-    .validator(draftInputSchema)
+export const pushTune = createServerFn({ method: "POST" })
+    .validator(tuneInputSchema)
     .handler(async ({ data }) => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
+        const collection = db.collection<TuneDoc>("tunes");
         const now = new Date();
 
         const filter = {
@@ -79,7 +79,7 @@ export const pushDraft = createServerFn({ method: "POST" })
         );
 
         if (!result) {
-            throw new Error("Failed to upsert draft");
+            throw new Error("Failed to upsert tune");
         }
 
         const overflow = await collection
@@ -101,18 +101,18 @@ export const pushDraft = createServerFn({ method: "POST" })
         };
     });
 
-export const getDraftCount = createServerFn({ method: "GET" }).handler(async (): Promise<number> => {
+export const getTuneCount = createServerFn({ method: "GET" }).handler(async (): Promise<number> => {
     const userId = await requireUserId();
     const db = await connectToDatabase();
-    return db.collection<DraftDoc>("drafts").countDocuments({ user_id: userId });
+    return db.collection<TuneDoc>("tunes").countDocuments({ user_id: userId });
 });
 
 export const getPushStatus = createServerFn({ method: "GET" })
-    .validator(draftInputSchema)
+    .validator(tuneInputSchema)
     .handler(async ({ data }) => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const existing = await db.collection<DraftDoc>("drafts").findOne(
+        const existing = await db.collection<TuneDoc>("tunes").findOne(
             {
                 user_id: userId,
                 seed: data.seed,
@@ -126,10 +126,10 @@ export const getPushStatus = createServerFn({ method: "GET" })
         return { canPush: !existing };
     });
 
-export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Promise<DraftDTO[]> => {
+export const getTunes = createServerFn({ method: "GET" }).handler(async (): Promise<TuneDTO[]> => {
     const userId = await requireUserId();
     const db = await connectToDatabase();
-    const collection = db.collection<DraftDoc>("drafts");
+    const collection = db.collection<TuneDoc>("tunes");
 
     const docs = await collection
         .find(
@@ -155,18 +155,18 @@ export const getDrafts = createServerFn({ method: "GET" }).handler(async (): Pro
     }));
 });
 
-const deleteDraftSchema = z.object({
+const deleteTuneSchema = z.object({
     id: z.string().refine((val) => ObjectId.isValid(val), {
-        message: "Invalid draft id",
+        message: "Invalid tune id",
     }),
 });
 
-export const deleteDraft = createServerFn({ method: "POST" })
-    .validator(deleteDraftSchema)
+export const deleteTune = createServerFn({ method: "POST" })
+    .validator(deleteTuneSchema)
     .handler(async ({ data }) => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
+        const collection = db.collection<TuneDoc>("tunes");
 
         const result = await collection.deleteOne({
             _id: new ObjectId(data.id),
@@ -174,7 +174,7 @@ export const deleteDraft = createServerFn({ method: "POST" })
         });
 
         if (result.deletedCount === 0) {
-            throw new Error("Draft not found");
+            throw new Error("Tune not found");
         }
 
         return { ok: true, id: data.id };
@@ -197,7 +197,7 @@ export interface ShareTuneResponse {
 
 const shareTuneSchema = z.object({
     id: z.string().refine((val) => ObjectId.isValid(val), {
-        message: "Invalid draft id",
+        message: "Invalid tune id",
     }),
     tuneName: z
         .string()
@@ -211,29 +211,29 @@ export const shareTune = createServerFn({ method: "POST" })
     .handler(async ({ data }): Promise<ShareTuneResponse> => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
-        const draftId = new ObjectId(data.id);
+        const collection = db.collection<TuneDoc>("tunes");
+        const tuneId = new ObjectId(data.id);
 
-        const draft = await collection.findOne({
-            _id: draftId,
+        const tune = await collection.findOne({
+            _id: tuneId,
             user_id: userId,
         });
 
-        if (!draft) {
-            throw new Error("Draft not found");
+        if (!tune) {
+            throw new Error("Tune not found");
         }
 
         const abcNotation = await generateTune({
-            prompt: draft.prompt,
+            prompt: tune.prompt,
             max_new_tokens: 1500,
-            temperature: draft.temperature,
-            top_k: draft.top_k,
-            seed: base36ToBase10(draft.seed),
+            temperature: tune.temperature,
+            top_k: tune.top_k,
+            seed: base36ToBase10(tune.seed),
         });
 
         const updated = await collection.updateOne(
             {
-                _id: draftId,
+                _id: tuneId,
                 user_id: userId,
             },
             {
@@ -245,7 +245,7 @@ export const shareTune = createServerFn({ method: "POST" })
         );
 
         if (updated.matchedCount === 0) {
-            throw new Error("Draft not found");
+            throw new Error("Tune not found");
         }
 
         return {
@@ -260,12 +260,12 @@ export const renameSharedTune = createServerFn({ method: "POST" })
     .handler(async ({ data }): Promise<ShareTuneResponse> => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
-        const draftId = new ObjectId(data.id);
+        const collection = db.collection<TuneDoc>("tunes");
+        const tuneId = new ObjectId(data.id);
 
         const updated = await collection.updateOne(
             {
-                _id: draftId,
+                _id: tuneId,
                 user_id: userId,
                 publish_name: { $exists: true },
             },
@@ -277,7 +277,7 @@ export const renameSharedTune = createServerFn({ method: "POST" })
         );
 
         if (updated.matchedCount === 0) {
-            throw new Error("Shared draft not found");
+            throw new Error("Shared tune not found");
         }
 
         return {
@@ -288,16 +288,16 @@ export const renameSharedTune = createServerFn({ method: "POST" })
     });
 
 export const unshareTune = createServerFn({ method: "POST" })
-    .validator(deleteDraftSchema)
+    .validator(deleteTuneSchema)
     .handler(async ({ data }): Promise<ShareTuneResponse> => {
         const userId = await requireUserId();
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
-        const draftId = new ObjectId(data.id);
+        const collection = db.collection<TuneDoc>("tunes");
+        const tuneId = new ObjectId(data.id);
 
         const updated = await collection.updateOne(
             {
-                _id: draftId,
+                _id: tuneId,
                 user_id: userId,
             },
             {
@@ -309,7 +309,7 @@ export const unshareTune = createServerFn({ method: "POST" })
         );
 
         if (updated.matchedCount === 0) {
-            throw new Error("Draft not found");
+            throw new Error("Tune not found");
         }
 
         return {
@@ -337,7 +337,7 @@ interface SharedTuneAggDoc {
 export const getShared = createServerFn({ method: "GET" }).handler(
     async (): Promise<SharedTuneDTO[]> => {
         const db = await connectToDatabase();
-        const collection = db.collection<DraftDoc>("drafts");
+        const collection = db.collection<TuneDoc>("tunes");
 
         const docs = await collection
             .aggregate<SharedTuneAggDoc>([

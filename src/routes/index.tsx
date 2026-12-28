@@ -1,3 +1,4 @@
+import { SaveIcon } from '#/components/icons'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({
@@ -94,7 +95,7 @@ function Home() {
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                             The web frontend parses ABC text in real time, engraving standard sheet music notation and
-                            synthesizing audio playback directly in the browser without external DAW software. Drafts can be
+                            synthesizing audio playback directly in the browser without external DAW software. Tunes can be
                             persisted in a database across sessions and published to the public <strong>Shared Tunes</strong> library.
                         </p>
                     </div>
@@ -152,7 +153,7 @@ function Home() {
                             Play, Save &amp; Share
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Listen to and edit the melody in <strong>Play Tune</strong>, or share the URL directly from your address bar. Save parameters as <strong>Drafts</strong> to revisit later—and click <strong>Share</strong> on any draft to give it a name and publish it to <strong>Shared Tunes</strong> (where you can rename or unshare it anytime).
+                            Listen to and edit the melody in <strong>Play Tune</strong>, or share the URL directly from your address bar. Save parameters <div className="inline-block align-text-bottom"><SaveIcon /></div> to <strong>My Tunes</strong> collection to revisit later. Click <strong>Share</strong> on any tune to give it a name and publish it to <strong>Shared Tunes</strong> (you can rename or unshare it anytime).
                         </p>
                     </div>
                 </div>

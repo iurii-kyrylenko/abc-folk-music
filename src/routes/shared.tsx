@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { getShared, type SharedTuneDTO } from "#/server/drafts";
+import { getShared, type SharedTuneDTO } from "#/server/tunes";
 import { PlayNoteIcon } from "#/components/icons";
 
 export const Route = createFileRoute("/shared")({
