@@ -31,24 +31,25 @@ export function UserMenu({ isOpen, onClose }: { isOpen: boolean, onClose: () => 
             </div>}
             <div className="py-1">
                 {user && <>
-                    <Link
-                        to="/profile"
-                        data-nav="profile"
-                        className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        onClick={onClose}
-                    >
-                        <UserIcon className="w-4 h-4 text-slate-400" />
-                        Account Profile
-                    </Link>
-                    <Link
-                        to="/preferences"
-                        data-nav="preferences"
-                        className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        onClick={onClose}
-                    >
-                        <SettingsIcon className="w-4 h-4 text-slate-400" />
-                        Preferences
-                    </Link>
+                    {false && <>
+                        <Link
+                            to="/profile"
+                            data-nav="profile"
+                            className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            onClick={onClose}
+                        >
+                            <UserIcon className="w-4 h-4 text-slate-400" />
+                            Account Profile
+                        </Link>
+                        <Link
+                            to="/preferences"
+                            data-nav="preferences"
+                            className="nav-trigger flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            onClick={onClose}
+                        >
+                            <SettingsIcon className="w-4 h-4 text-slate-400" />
+                            Preferences
+                        </Link></>}
                     <button
                         id="logout-btn"
                         type="button"

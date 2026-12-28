@@ -24,10 +24,10 @@ function Home() {
                     Welcome to Folk Music Generator
                 </h1>
                 <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
-                    An AI-assisted composition tool that generates traditional Irish and Celtic folk tunes directly in{' '}
-                    <span className="font-medium text-slate-900 dark:text-slate-100">ABC notation</span>. Seed the model
-                    with musical metadata or an opening phrase, generate new melodies, audition them in your browser, and
-                    publish your favorites to the community collection.
+                    Create folk-style musical fragments directly in{' '}
+                    <span className="font-medium text-slate-900 dark:text-slate-100">ABC notation</span> with a lightweight
+                    model built and trained from scratch. Start with musical metadata or an opening phrase, generate
+                    melodies, preview them in your browser, and share your favorites with the community.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -153,7 +153,11 @@ function Home() {
                             Play, Save &amp; Share
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                            Listen to and edit the melody in <strong>Play Tune</strong>, or share the URL directly from your address bar. Save parameters <div className="inline-block align-text-bottom"><SaveIcon /></div> to <strong>My Tunes</strong> collection to revisit later. Click <strong>Share</strong> on any tune to give it a name and publish it to <strong>Shared Tunes</strong> (you can rename or unshare it anytime).
+                            Listen to and edit the melody in <strong>Play Tune</strong>, or share the URL directly from your address bar. Save parameters{" "}
+                            <span className="inline-flex items-center align-text-bottom">
+                                <SaveIcon />
+                            </span>{" "}
+                            to <strong>My Tunes</strong> collection to revisit later. Click <strong>Share</strong> on any tune to give it a name and publish it to <strong>Shared Tunes</strong> (you can rename or unshare it anytime).
                         </p>
                     </div>
                 </div>
@@ -179,21 +183,22 @@ function Home() {
                             Planned Features
                         </h3>
                         <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm text-slate-700 dark:text-slate-300">
-                            {/* <li className="flex items-start gap-2">
-                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span><strong>User Accounts &amp; Authentication:</strong> Personal profiles to manage your compositions.</span>
-                            </li> */}
-                            {/* <li className="flex items-start gap-2">
-                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span><strong>Tune Library Persistence:</strong> Save, organize, and edit generated ABC tunes in a database.</span>
-                            </li> */}
-                            {/* <li className="flex items-start gap-2">
-                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span><strong>Community Sharing:</strong> Publish tunes with shareable links and browse public collections.</span>
-                            </li> */}
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span><strong>Diversity:</strong> Select models pre-trained on different dataset.</span>
+                                <span>
+                                    <strong>Shared Tunes Enhancements:</strong> Require authentication, support
+                                    managing likes, and let users fork published tunes into their own workspace.
+                                </span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
+                                <span>
+                                    <strong>Edit User Profile:</strong> Update account details, including changing your password and avatar.
+                                </span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
+                                <span><strong>Diversity:</strong> Select models pre-trained on different datasets.</span>
                             </li>
                         </ul>
                     </div>
