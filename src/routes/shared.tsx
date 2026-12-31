@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getShared, type SharedTuneDTO } from "#/server/tunes";
-import { PlayNoteIcon } from "#/components/icons";
+import { GenerateNoteIcon, PlayNoteIcon } from "#/components/icons";
 
 export const Route = createFileRoute("/shared")({
   loader: () => ({ pageName: "Shared Tunes" }),
@@ -27,17 +27,26 @@ function SharedTuneCard({ tune }: SharedTuneCardProps) {
         </p>
       </div>
 
-      <div className="mt-auto flex items-center justify-between pt-2">
+      <div className="mt-auto flex items-center gap-4 pt-2">
         <Link
           to="/play"
           search={(prev) => ({ ...prev, abc_notation: tune.abc_notation })}
           className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-500/20 dark:text-indigo-400"
         >
           <PlayNoteIcon className="w-4 h-4" />
-          Play Tune
+          Play
         </Link>
 
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+        <Link
+          to="/generate"
+          search={(prev) => ({ ...prev, generate_input: { prompt: tune.prompt, max_new_tokens: 1500, temperature: tune.temperature, top_k: tune.top_k, seed: tune.seed } })}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-500/20 dark:text-indigo-400"
+        >
+          <GenerateNoteIcon className="w-4 h-4" />
+          Fork
+        </Link>
+
+        <span className="ml-auto text-[11px] text-slate-500 dark:text-slate-400">
           {new Date(tune.created_at).toLocaleString()}
         </span>
       </div>

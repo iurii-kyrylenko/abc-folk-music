@@ -323,6 +323,10 @@ export interface SharedTuneDTO {
     user_name: string;
     publish_name: string;
     abc_notation: string;
+    seed: string;
+    temperature: number;
+    top_k: number;
+    prompt: string;
     created_at: string;
 }
 
@@ -330,6 +334,10 @@ interface SharedTuneAggDoc {
     _id: ObjectId;
     publish_name: string;
     abc_notation: string;
+    seed: string;
+    temperature: number;
+    top_k: number;
+    prompt: string;
     created_at: Date;
     user_name: string;
 }
@@ -364,6 +372,10 @@ export const getShared = createServerFn({ method: "GET" }).handler(
                         _id: 1,
                         publish_name: 1,
                         abc_notation: 1,
+                        seed: 1,
+                        temperature: 1,
+                        top_k: 1,
+                        prompt: 1,
                         created_at: 1,
                         user_name: {
                             $ifNull: [{ $first: "$author.name" }, "Unknown"],
@@ -378,6 +390,10 @@ export const getShared = createServerFn({ method: "GET" }).handler(
             user_name: doc.user_name,
             publish_name: doc.publish_name,
             abc_notation: doc.abc_notation,
+            seed: doc.seed,
+            temperature: doc.temperature,
+            top_k: doc.top_k,
+            prompt: doc.prompt,
             created_at: doc.created_at.toISOString(),
         }));
     },

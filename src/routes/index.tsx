@@ -84,8 +84,8 @@ function Home() {
                             Inference Backend API
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            A Python backend serving the trained PyTorch model checkpoints. It accepts conditioning prompts
-                            and sampling parameters (such as temperature and sequence length) to stream or return raw ABC notation.
+                            A Python backend serving the trained PyTorch model. It accepts conditioning prompts
+                            and sampling parameters (such as temperature and top-k filtering) to stream or return raw ABC notation.
                         </p>
                     </div>
 
@@ -94,9 +94,9 @@ function Home() {
                             Client Rendering &amp; Sharing
                         </h3>
                         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            The web frontend parses ABC text in real time, engraving standard sheet music notation and
-                            synthesizing audio playback directly in the browser without external DAW software. Tunes can be
-                            persisted in a database across sessions and published to the public <strong>Shared Tunes</strong> library.
+                            The web frontend parses ABC text, displaying standard sheet music notation and
+                            synthesizing audio playback directly in the browser. Tunes can be
+                            persisted in a database across sessions and shared between users.
                         </p>
                     </div>
                 </div>
@@ -157,7 +157,7 @@ function Home() {
                             <span className="inline-flex items-center align-text-bottom">
                                 <SaveIcon />
                             </span>{" "}
-                            to <strong>My Tunes</strong> collection to revisit later. Click <strong>Share</strong> on any tune to give it a name and publish it to <strong>Shared Tunes</strong> (you can rename or unshare it anytime).
+                            to <strong>My Tunes</strong> collection to revisit later. Click <strong>Share</strong> on any tune to give it a name and publish it to <strong>Shared Tunes</strong> (you can rename or revoke it anytime).
                         </p>
                     </div>
                 </div>
@@ -186,14 +186,13 @@ function Home() {
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span>
-                                    <strong>Shared Tunes Enhancements:</strong> Require authentication, support
-                                    managing likes, and let users fork published tunes into their own workspace.
+                                    <strong>Shared Tunes Enhancements:</strong> Manage likes.
                                 </span>
                             </li>
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span>
-                                    <strong>Edit User Profile:</strong> Update account details, including changing your password and avatar.
+                                    <strong>Edit User Profile:</strong> Change your password and avatar.
                                 </span>
                             </li>
                             <li className="flex items-start gap-2">
