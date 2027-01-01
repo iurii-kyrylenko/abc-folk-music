@@ -186,12 +186,6 @@ function Home() {
                             <li className="flex items-start gap-2">
                                 <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
                                 <span>
-                                    <strong>Shared Tunes Enhancements:</strong> Manage likes.
-                                </span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-indigo-600 dark:text-indigo-400 font-bold">•</span>
-                                <span>
                                     <strong>Edit User Profile:</strong> Change your password and avatar.
                                 </span>
                             </li>

@@ -118,16 +118,27 @@ function TuneCard({
                         {isShared ? "Shared" : "Share"}
                     </button>
 
-                    {!isShared && <button
-                        type="button"
-                        onClick={() => onRequestDelete(tune)}
-                        disabled={isDeleting}
-                        aria-label="Delete tune"
-                        title="Delete tune"
-                        className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 dark:text-slate-400 dark:hover:text-red-400 cursor-pointer"
-                    >
-                        <TrashIcon className="w-4 h-4" />
-                    </button>}
+                    {isShared ? (
+                        <span
+                            aria-label={`${tune.like_count} likes`}
+                            title={`${tune.like_count} ${tune.like_count === 1 ? "like" : "likes"}`}
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-500/10 px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300"
+                        >
+                            <span aria-hidden="true">♡</span>
+                            <span className="tabular-nums">{tune.like_count}</span>
+                        </span>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => onRequestDelete(tune)}
+                            disabled={isDeleting}
+                            aria-label="Delete tune"
+                            title="Delete tune"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 dark:text-slate-400 dark:hover:text-red-400 cursor-pointer"
+                        >
+                            <TrashIcon className="w-4 h-4" />
+                        </button>
+                    )}
                 </div>
 
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -354,6 +365,7 @@ function RouteComponent() {
         onSuccess: (result) => {
             setPendingShare(null);
             queryClient.invalidateQueries({ queryKey: ["tunes"] });
+            queryClient.invalidateQueries({ queryKey: ["shared-tunes"] });
             notify({ message: `Shared as "${result.tuneName}"`, severity: Severity.MSG });
         },
         onError: (err) => {
@@ -370,6 +382,7 @@ function RouteComponent() {
         onSuccess: (result) => {
             setPendingShare(null);
             queryClient.invalidateQueries({ queryKey: ["tunes"] });
+            queryClient.invalidateQueries({ queryKey: ["shared-tunes"] });
             notify({ message: `Renamed to "${result.tuneName}"`, severity: Severity.MSG });
         },
         onError: (err) => {
@@ -385,6 +398,7 @@ function RouteComponent() {
         onSuccess: () => {
             setPendingShare(null);
             queryClient.invalidateQueries({ queryKey: ["tunes"] });
+            queryClient.invalidateQueries({ queryKey: ["shared-tunes"] });
             notify({ message: "Tune unshared", severity: Severity.MSG });
         },
         onError: (err) => {

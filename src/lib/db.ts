@@ -30,8 +30,11 @@ async function getClient(): Promise<MongoClient> {
 async function ensureIndexes(db: Db): Promise<void> {
     if (!globalThis.__mongoIndexesPromise) {
         const users = db.collection("users");
-        globalThis.__mongoIndexesPromise = users
-            .createIndexes([
+        const tunes = db.collection("tunes");
+        const tuneLikes = db.collection("tune_likes");
+
+        globalThis.__mongoIndexesPromise = Promise.all([
+            users.createIndexes([
                 {
                     key: { name: 1 },
                     unique: true,
@@ -42,7 +45,29 @@ async function ensureIndexes(db: Db): Promise<void> {
                     unique: true,
                     collation: { locale: "en", strength: 2 },
                 },
-            ])
+            ]),
+            tunes.createIndexes([
+                {
+                    key: { prompt: 1, temperature: 1, top_k: 1, seed: 1 },
+                    unique: true,
+                    name: "uniq_shared_tune_params",
+                    partialFilterExpression: {
+                        publish_name: { $exists: true, $gt: "" },
+                    },
+                },
+            ]),
+            tuneLikes.createIndexes([
+                {
+                    key: { tune_id: 1, user_id: 1 },
+                    unique: true,
+                    name: "uniq_tune_user_like",
+                },
+                {
+                    key: { tune_id: 1 },
+                    name: "idx_tune_likes_tune_id",
+                },
+            ]),
+        ])
             .then(() => undefined)
             .catch((error) => {
                 globalThis.__mongoIndexesPromise = undefined;

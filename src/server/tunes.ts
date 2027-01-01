@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { ObjectId } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import z from "zod";
 import { connectToDatabase } from "#/lib/db";
 import { getAppSession } from "./session";
@@ -20,6 +20,13 @@ export interface TuneDoc {
     publish_name?: string;
 }
 
+export interface TuneLikeDoc {
+    _id: ObjectId;
+    tune_id: ObjectId;
+    user_id: ObjectId;
+    created_at: Date;
+}
+
 export interface TuneDTO {
     _id: string;
     seed: string;
@@ -29,6 +36,19 @@ export interface TuneDTO {
     created_at: string;
     abc_notation?: string;
     publish_name?: string;
+    like_count: number;
+}
+
+interface TuneAggDoc {
+    _id: ObjectId;
+    seed: string;
+    temperature: number;
+    top_k: number;
+    prompt: string;
+    created_at: Date;
+    abc_notation?: string;
+    publish_name?: string;
+    like_count: number;
 }
 
 const tuneInputSchema = z.object({
@@ -132,15 +152,34 @@ export const getTunes = createServerFn({ method: "GET" }).handler(async (): Prom
     const collection = db.collection<TuneDoc>("tunes");
 
     const docs = await collection
-        .find(
-            { user_id: userId },
+        .aggregate<TuneAggDoc>([
+            { $match: { user_id: userId } },
+            { $sort: { created_at: -1 } },
             {
-                projection: {
-                    user_id: 0,
+                $lookup: {
+                    from: "tune_likes",
+                    localField: "_id",
+                    foreignField: "tune_id",
+                    pipeline: [{ $count: "count" }],
+                    as: "like_meta",
                 },
             },
-        )
-        .sort({ created_at: -1 })
+            {
+                $project: {
+                    _id: 1,
+                    seed: 1,
+                    temperature: 1,
+                    top_k: 1,
+                    prompt: 1,
+                    created_at: 1,
+                    abc_notation: 1,
+                    publish_name: 1,
+                    like_count: {
+                        $ifNull: [{ $first: "$like_meta.count" }, 0],
+                    },
+                },
+            },
+        ])
         .toArray();
 
     return docs.map((doc) => ({
@@ -152,6 +191,7 @@ export const getTunes = createServerFn({ method: "GET" }).handler(async (): Prom
         created_at: doc.created_at.toISOString(),
         ...(doc.abc_notation !== undefined ? { abc_notation: doc.abc_notation } : {}),
         ...(doc.publish_name !== undefined ? { publish_name: doc.publish_name } : {}),
+        like_count: doc.like_count,
     }));
 });
 
@@ -167,9 +207,10 @@ export const deleteTune = createServerFn({ method: "POST" })
         const userId = await requireUserId();
         const db = await connectToDatabase();
         const collection = db.collection<TuneDoc>("tunes");
+        const tuneId = new ObjectId(data.id);
 
         const result = await collection.deleteOne({
-            _id: new ObjectId(data.id),
+            _id: tuneId,
             user_id: userId,
         });
 
@@ -177,22 +218,26 @@ export const deleteTune = createServerFn({ method: "POST" })
             throw new Error("Tune not found");
         }
 
+        await db.collection<TuneLikeDoc>("tune_likes").deleteMany({
+            tune_id: tuneId,
+        });
+
         return { ok: true, id: data.id };
     });
 
 export interface ShareTuneInput {
-    id: string
-    tuneName: string
+    id: string;
+    tuneName: string;
 }
 
 export interface UnshareTuneInput {
-    id: string
+    id: string;
 }
 
 export interface ShareTuneResponse {
-    id: string
-    isShared: boolean
-    tuneName?: string
+    id: string;
+    isShared: boolean;
+    tuneName?: string;
 }
 
 const shareTuneSchema = z.object({
@@ -223,6 +268,24 @@ export const shareTune = createServerFn({ method: "POST" })
             throw new Error("Tune not found");
         }
 
+        const duplicate = await collection.findOne(
+            {
+                _id: { $ne: tuneId },
+                prompt: tune.prompt,
+                temperature: tune.temperature,
+                top_k: tune.top_k,
+                seed: tune.seed,
+                publish_name: { $exists: true, $ne: "" },
+            },
+            { projection: { _id: 1, publish_name: 1 } },
+        );
+
+        if (duplicate) {
+            throw new Error(
+                `This tune is already shared as "${duplicate.publish_name}"`,
+            );
+        }
+
         const abcNotation = await generateTune({
             prompt: tune.prompt,
             max_new_tokens: 1500,
@@ -231,18 +294,26 @@ export const shareTune = createServerFn({ method: "POST" })
             seed: base36ToBase10(tune.seed),
         });
 
-        const updated = await collection.updateOne(
-            {
-                _id: tuneId,
-                user_id: userId,
-            },
-            {
-                $set: {
-                    abc_notation: abcNotation,
-                    publish_name: data.tuneName,
+        let updated;
+        try {
+            updated = await collection.updateOne(
+                {
+                    _id: tuneId,
+                    user_id: userId,
                 },
-            },
-        );
+                {
+                    $set: {
+                        abc_notation: abcNotation,
+                        publish_name: data.tuneName,
+                    },
+                },
+            );
+        } catch (error) {
+            if (error instanceof MongoServerError && error.code === 11000) {
+                throw new Error("A tune with these exact parameters is already shared");
+            }
+            throw error;
+        }
 
         if (updated.matchedCount === 0) {
             throw new Error("Tune not found");
@@ -312,6 +383,10 @@ export const unshareTune = createServerFn({ method: "POST" })
             throw new Error("Tune not found");
         }
 
+        await db.collection<TuneLikeDoc>("tune_likes").deleteMany({
+            tune_id: tuneId,
+        });
+
         return {
             id: data.id,
             isShared: false,
@@ -328,6 +403,9 @@ export interface SharedTuneDTO {
     top_k: number;
     prompt: string;
     created_at: string;
+    like_count: number;
+    liked_by_me: boolean;
+    is_mine: boolean;
 }
 
 interface SharedTuneAggDoc {
@@ -340,10 +418,14 @@ interface SharedTuneAggDoc {
     prompt: string;
     created_at: Date;
     user_name: string;
+    like_count: number;
+    liked_by_me: boolean;
+    is_mine: boolean;
 }
 
 export const getShared = createServerFn({ method: "GET" }).handler(
     async (): Promise<SharedTuneDTO[]> => {
+        const currentUserId = await requireUserId();
         const db = await connectToDatabase();
         const collection = db.collection<TuneDoc>("tunes");
 
@@ -368,6 +450,15 @@ export const getShared = createServerFn({ method: "GET" }).handler(
                     },
                 },
                 {
+                    $lookup: {
+                        from: "tune_likes",
+                        localField: "_id",
+                        foreignField: "tune_id",
+                        pipeline: [{ $project: { _id: 0, user_id: 1 } }],
+                        as: "likes",
+                    },
+                },
+                {
                     $project: {
                         _id: 1,
                         publish_name: 1,
@@ -380,6 +471,9 @@ export const getShared = createServerFn({ method: "GET" }).handler(
                         user_name: {
                             $ifNull: [{ $first: "$author.name" }, "Unknown"],
                         },
+                        like_count: { $size: "$likes" },
+                        liked_by_me: { $in: [currentUserId, "$likes.user_id"] },
+                        is_mine: { $eq: ["$user_id", currentUserId] },
                     },
                 },
             ])
@@ -395,6 +489,73 @@ export const getShared = createServerFn({ method: "GET" }).handler(
             top_k: doc.top_k,
             prompt: doc.prompt,
             created_at: doc.created_at.toISOString(),
+            like_count: doc.like_count,
+            liked_by_me: doc.liked_by_me,
+            is_mine: doc.is_mine,
         }));
     },
 );
+
+export interface ToggleTuneLikeResponse {
+    id: string;
+    liked: boolean;
+    likeCount: number;
+}
+
+export const toggleTuneLike = createServerFn({ method: "POST" })
+    .validator(deleteTuneSchema)
+    .handler(async ({ data }): Promise<ToggleTuneLikeResponse> => {
+        const userId = await requireUserId();
+        const db = await connectToDatabase();
+        const tuneId = new ObjectId(data.id);
+
+        const sharedTune = await db.collection<TuneDoc>("tunes").findOne(
+            {
+                _id: tuneId,
+                publish_name: { $exists: true, $ne: "" },
+                abc_notation: { $exists: true, $ne: "" },
+            },
+            { projection: { _id: 1, user_id: 1 } },
+        );
+
+        if (!sharedTune) {
+            throw new Error("Shared tune not found");
+        }
+
+        if (sharedTune.user_id.equals(userId)) {
+            throw new Error("You cannot like your own tune");
+        }
+
+        const likes = db.collection<TuneLikeDoc>("tune_likes");
+        const deleted = await likes.deleteOne({
+            tune_id: tuneId,
+            user_id: userId,
+        });
+
+        let liked: boolean;
+        if (deleted.deletedCount > 0) {
+            liked = false;
+        } else {
+            try {
+                await likes.insertOne({
+                    _id: new ObjectId(),
+                    tune_id: tuneId,
+                    user_id: userId,
+                    created_at: new Date(),
+                });
+            } catch (error) {
+                if (!(error instanceof MongoServerError && error.code === 11000)) {
+                    throw error;
+                }
+            }
+            liked = true;
+        }
+
+        const likeCount = await likes.countDocuments({ tune_id: tuneId });
+
+        return {
+            id: data.id,
+            liked,
+            likeCount,
+        };
+    });
